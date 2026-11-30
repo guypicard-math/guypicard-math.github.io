@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes de cours interactives — Physique 5e secondaire : Chapitre 4 (Les lentilles)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc; /* bg-slate-50 */
+      color: #1e293b;
+    }
+    .handwriting {
+      font-family: 'Architects Daughter', cursive;
+      color: #2563eb; /* text-blue-600 */
+    }
+    .reveal-card.revealed .reveal-target,
+    td.revealed .reveal-target {
+      opacity: 1 !important;
+    }
+    .reveal-card.revealed .reveal-hint {
+      opacity: 0.35;
+    }
+    td .reveal-target {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .blank-zone {
+      border-bottom: 2px dashed #94a3b8;
+      min-height: 1.85rem;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1rem 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background-color: #f8fafc;
+      border-radius: 0.25rem;
+    }
+    .blank-zone:hover {
+      background-color: #eff6ff;
+      border-bottom-color: #3b82f6;
+    }
+    .blank-zone .reveal-target {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .blank-zone.revealed .reveal-target {
+      opacity: 1 !important;
+    }
+    .box-zone {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background-color: #ffffff;
+    }
+    .box-zone:hover {
+      border-color: #60a5fa;
+      background-color: #f8fafc;
+    }
+    .box-zone .reveal-target {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .box-zone.revealed .reveal-target {
+      opacity: 1 !important;
+    }
+    .box-zone.revealed .reveal-placeholder {
+      display: none;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .shadow-sm, .shadow, .shadow-md {
+        box-shadow: none !important;
+      }
+      .bg-slate-50, .bg-slate-100 {
+        background-color: #ffffff !important;
+      }
+      .section-block {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-16">
+
+  <!-- BARRE SUPÉRIEURE FLOTTANTE (BOUTON CORRIGÉ GLOBAL) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-blue-600 text-white font-bold text-lg shadow-sm">🔭</span>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Physique 5<sup>e</sup> secondaire • Optique géométrique</p>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Chapitre 4 : La formation d'images par les lentilles</h1>
+        </div>
+      </div>
+
+      <div class="no-print flex items-center gap-2">
+        <button onclick="window.print()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition flex items-center gap-1.5">
+          <span>🖨️</span> <span class="hidden sm:inline">Imprimer / PDF</span>
+        </button>
+        <button id="toggleAllBtn" onclick="toggleAll()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition flex items-center gap-2">
+          <span id="toggleAllIcon">👁️</span>
+          <span id="toggleAllText">Afficher tout le corrigé</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation rapide entre sections -->
+    <nav class="no-print bg-slate-50 border-t border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-1.5 flex items-center gap-2 overflow-x-auto text-xs font-medium text-slate-600">
+        <span class="text-slate-400">Aller à :</span>
+        <a href="#sec-4-1" class="px-2.5 py-1 rounded-md hover:bg-white hover:text-blue-600 transition whitespace-nowrap">4.1 Réfraction &amp; Lentilles</a>
+        <a href="#sec-4-2" class="px-2.5 py-1 rounded-md hover:bg-white hover:text-blue-600 transition whitespace-nowrap">4.2 Rayons &amp; Tracés</a>
+        <a href="#sec-4-3" class="px-2.5 py-1 rounded-md hover:bg-white hover:text-blue-600 transition whitespace-nowrap">4.3 Formules (\(p\) et \(q\))</a>
+        <a href="#sec-pratique" class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 transition whitespace-nowrap">Pratique graduée (🍏 🌮 🌶️)</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+
+    <!-- BANDEAU D'INTRODUCTION & MODE D'EMPLOI -->
+    <section class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+        <p><strong>Sections 4.1 à 4.3 :</strong> Types de lentilles, rayons principaux, tracés d'images et relations mathématiques (\(p\), \(q\), \(f\) et \(G\)).</p>
+        <p class="no-print text-blue-600 font-medium">💡 Astuce : Clique sur n'importe quelle zone pointillée, cellule ou schéma pour révéler la réponse manuscrite.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4.1 : LA RÉFRACTION DE LA LUMIÈRE PAR LES LENTILLES            -->
+    <!-- ===================================================================== -->
+    <section id="sec-4-1" class="space-y-5 scroll-mt-28">
+      <div class="flex items-center gap-3">
+        <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold tracking-wide">SECTION 4.1</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">La réfraction de la lumière par les lentilles</h2>
+      </div>
+
+      <!-- 1. Théorie guidée / trouée -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm space-y-5">
+        <h3 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">1. L'essentiel de la théorie (Notes guidées)</h3>
+        <p class="text-sm sm:text-base leading-relaxed text-slate-700">
+          Une <strong>lentille</strong> est une composante optique transparente dont au moins une face est courbée. Contrairement aux miroirs qui réfléchissent la lumière, les lentilles la transmettent en lui faisant subir
+          <span onclick="toggleItem(this)" class="blank-zone"><span class="reveal-target handwriting font-semibold">deux réfractions (à l'entrée et à la sortie)</span></span>.
+          On distingue deux grandes catégories :
+        </p>
+
+        <!-- Tableau comparatif interactif -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse border border-slate-200 rounded-lg overflow-hidden">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800">
+                <th class="border border-slate-200 p-3 text-left w-1/4">Caractéristique</th>
+                <th class="border border-slate-200 p-3 text-left w-[37.5%] bg-blue-50/60 text-blue-900">Lentille convergente</th>
+                <th class="border border-slate-200 p-3 text-left w-[37.5%] bg-amber-50/60 text-amber-900">Lentille divergente</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-slate-200 p-3 font-semibold text-slate-700">Forme (aide-mémoire)</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Plus épaisse au centre que sur les bords (biconvexe, plan-convexe, ménisque convergent).</div>
+                </td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Plus mince au centre que sur les bords (biconcave, plan-concave, ménisque divergent).</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-3 font-semibold text-slate-700">Effet sur un faisceau parallèle</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Fait converger les rayons vers un foyer image <strong>réel</strong> \(F_i\) (de l'autre côté de la lentille).</div>
+                </td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Fait diverger les rayons comme s'ils provenaient d'un foyer image <strong>virtuel</strong> \(F_i\) (du même côté).</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-3 font-semibold text-slate-700">Longueur focale (\(f\))</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Positive (\(f > 0\)), mesurée à partir du centre optique \(O\).</div>
+                </td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Négative (\(f < 0\)), mesurée à partir du centre optique \(O\).</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-3 font-semibold text-slate-700">Effet de près</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Agrandit les objets (sert de loupe).</div>
+                </td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Réduit les objets (lunettes pour la myopie).</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Schéma SVG des 6 formes de lentilles + faisceau parallèle (espacement corrigé) -->
+        <div onclick="toggleItem(this)" class="reveal-card cursor-pointer bg-slate-50 border border-slate-200 rounded-lg p-4 hover:border-blue-400 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Schéma visuel : Profils des lentilles et déviation d'un faisceau parallèle</span>
+            <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded reveal-hint">Cliquer pour révéler les rayons et Fᵢ</span>
+          </div>
+          <svg viewBox="0 0 760 210" class="w-full h-auto bg-white rounded border border-slate-200">
+            <line x1="380" y1="12" x2="380" y2="198" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+            <text x="190" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">LENTILLES CONVERGENTES (plus épaisses au centre)</text>
+            <text x="570" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">LENTILLES DIVERGENTES (plus minces au centre)</text>
+
+            <!-- 3 profils convergents bien espacés -->
+            <path d="M 42,40 Q 60,80 42,120 Q 24,80 42,40 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+            <text x="42" y="136" text-anchor="middle" font-size="9.5" fill="#334155">Biconvexe</text>
+
+            <path d="M 96,40 L 96,120 Q 116,80 96,40 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+            <text x="104" y="136" text-anchor="middle" font-size="9.5" fill="#334155">Plan-convexe</text>
+
+            <path d="M 164,40 Q 184,80 164,120 Q 172,80 164,40 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+            <text x="172" y="136" text-anchor="middle" font-size="9.5" fill="#334155">Ménisque conv.</text>
+
+            <!-- Faisceau parallèle convergent -->
+            <line x1="218" y1="80" x2="370" y2="80" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+            <path d="M 276,36 Q 293,80 276,124 Q 259,80 276,36 Z" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+            <circle cx="276" cy="80" r="2.5" fill="#0f172a"/>
+            <text x="272" y="93" font-size="10" font-weight="700" fill="#0f172a">O</text>
+            <line x1="222" y1="52" x2="276" y2="52" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="222" y1="80" x2="276" y2="80" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="222" y1="108" x2="276" y2="108" stroke="#f59e0b" stroke-width="2"/>
+            <g class="reveal-target opacity-0 transition-opacity duration-300">
+              <line x1="276" y1="52" x2="362" y2="95" stroke="#dc2626" stroke-width="2"/>
+              <line x1="276" y1="80" x2="362" y2="80" stroke="#dc2626" stroke-width="2"/>
+              <line x1="276" y1="108" x2="362" y2="65" stroke="#dc2626" stroke-width="2"/>
+              <circle cx="332" cy="80" r="4" fill="#dc2626"/>
+              <text x="325" y="70" class="handwriting" font-size="12" fill="#2563eb">Fᵢ (réel)</text>
+            </g>
+
+            <!-- 3 profils divergents bien espacés -->
+            <path d="M 408,40 L 428,40 Q 420,80 428,120 L 408,120 Q 416,80 408,40 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="418" y="136" text-anchor="middle" font-size="9.5" fill="#334155">Biconcave</text>
+
+            <path d="M 472,40 L 488,40 Q 479,80 488,120 L 472,120 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="480" y="136" text-anchor="middle" font-size="9.5" fill="#334155">Plan-concave</text>
+
+            <path d="M 538,40 L 548,40 Q 538,80 548,120 L 538,120 Q 525,80 538,40 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="544" y="136" text-anchor="middle" font-size="9.5" fill="#334155">Ménisque div.</text>
+
+            <!-- Faisceau parallèle divergent -->
+            <line x1="582" y1="80" x2="752" y2="80" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+            <path d="M 665,36 L 683,36 Q 676,80 683,124 L 665,124 Q 672,80 665,36 Z" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+            <circle cx="674" cy="80" r="2.5" fill="#0f172a"/>
+            <text x="670" y="93" font-size="10" font-weight="700" fill="#0f172a">O</text>
+            <line x1="586" y1="52" x2="674" y2="52" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="586" y1="80" x2="674" y2="80" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="586" y1="108" x2="674" y2="108" stroke="#f59e0b" stroke-width="2"/>
+            <g class="reveal-target opacity-0 transition-opacity duration-300">
+              <line x1="618" y1="80" x2="674" y2="52" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+              <line x1="674" y1="52" x2="744" y2="17" stroke="#dc2626" stroke-width="2"/>
+              <line x1="674" y1="80" x2="744" y2="80" stroke="#dc2626" stroke-width="2"/>
+              <line x1="618" y1="80" x2="674" y2="108" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+              <line x1="674" y1="108" x2="744" y2="143" stroke="#dc2626" stroke-width="2"/>
+              <circle cx="618" cy="80" r="4" fill="#dc2626"/>
+              <text x="586" y="70" class="handwriting" font-size="12" fill="#2563eb">Fᵢ (virtuel)</text>
+            </g>
+
+            <!-- Notes à bâtir en classe -->
+            <text x="20" y="168" font-size="11" font-weight="700" fill="#334155">Notes de classe — Rayons de courbure (R) et aberration chromatique :</text>
+            <g class="reveal-target opacity-0 transition-opacity duration-300">
+              <text x="20" y="188" class="handwriting" font-size="12.5" fill="#2563eb">• Plus une face est courbée, plus son rayon R est petit et plus f est court (lentille puissante).</text>
+              <text x="415" y="188" class="handwriting" font-size="12.5" fill="#2563eb">• Aberration chromatique : le bleu réfracte plus que le rouge (f_bleu &lt; f_rouge).</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 2. Question de réflexion (Section 4.1) -->
+        <div class="pt-2">
+          <h3 class="text-base font-bold text-slate-800 mb-2">2. Question de réflexion</h3>
+          <div onclick="toggleItem(this)" class="box-zone">
+            <p class="text-sm font-medium text-slate-800 mb-2">
+              🤔 Pourquoi une lentille possède-t-elle <strong>deux foyers</strong> (\(F_o\) et \(F_i\)) situés à égale distance \(f\) de part et d'autre du centre optique \(O\), alors qu'un miroir sphérique n'en possède qu'un seul ?
+            </p>
+            <p class="reveal-placeholder no-print text-xs text-slate-400 italic">Cliquer ici pour afficher la réponse...</p>
+            <div class="reveal-target handwriting text-base leading-relaxed">
+              Parce que la lumière peut traverser une lentille dans les deux sens (de gauche à droite ou de droite à gauche) grâce à la réfraction ! Un miroir réfléchit la lumière du même côté, donc il n'a qu'un seul foyer.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille 2x2 : À retenir & Erreur fatale (Section 4.1) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 shadow-sm">
+          <h4 class="font-bold text-amber-900 text-sm flex items-center gap-2 mb-2">
+            <span>⭐</span> À retenir — Identifier une lentille
+          </h4>
+          <ul class="text-sm text-amber-950 space-y-1.5 list-disc list-inside">
+            <li><strong>Épaisse au centre</strong> \(\Rightarrow\) Lentille convergente (\(f > 0\), \(F_i\) réel).</li>
+            <li><strong>Mince au centre</strong> \(\Rightarrow\) Lentille divergente (\(f < 0\), \(F_i\) virtuel).</li>
+            <li>Un rayon passant par le <strong>centre optique \(O\)</strong> n'est jamais dévié.</li>
+          </ul>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 shadow-sm">
+          <h4 class="font-bold text-red-900 text-sm flex items-center gap-2 mb-2">
+            <span>🛑</span> Erreur fatale — Les ménisques
+          </h4>
+          <p class="text-sm text-red-950 mb-1.5">
+            <span class="line-through text-red-700/80">« Cette lentille a une face creuse, donc elle est forcément divergente ! »</span>
+          </p>
+          <p class="text-xs text-red-900 leading-relaxed">
+            <strong>Correction :</strong> Un ménisque possède toujours une face convexe et une face concave. Pour savoir s'il converge ou diverge, compare uniquement l'épaisseur <strong>au centre</strong> et <strong>aux extrémités</strong> !
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4.2 : LES RAYONS PRINCIPAUX ET LA FORMATION D'IMAGES          -->
+    <!-- ===================================================================== -->
+    <section id="sec-4-2" class="space-y-5 scroll-mt-28">
+      <div class="flex items-center gap-3">
+        <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold tracking-wide">SECTION 4.2</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Les rayons principaux et la formation d'images</h2>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm space-y-5">
+        <h3 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">1. Règles des 3 rayons principaux (Notes guidées)</h3>
+        <p class="text-sm sm:text-base leading-relaxed text-slate-700">
+          Pour simplifier les tracés, on représente une lentille mince par une double flèche verticale (pointes vers l'extérieur pour une convergente ; pointes vers l'intérieur pour une divergente).
+          <strong>Attention :</strong> pour une lentille divergente, les positions de \(F_o\) et \(F_i\) sont
+          <span onclick="toggleItem(this)" class="blank-zone"><span class="reveal-target handwriting font-semibold">inversées (\(F_i\) à gauche, \(F_o\) à droite)</span></span> !
+        </p>
+
+        <!-- Tableau des 3 rayons principaux (\rightarrow corrigé) -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse border border-slate-200">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800">
+                <th class="border border-slate-200 p-3 text-left w-1/5">Rayon</th>
+                <th class="border border-slate-200 p-3 text-left w-2/5 bg-blue-50/60 text-blue-900">Lentille convergente (\(F_o\) à gauche, \(F_i\) à droite)</th>
+                <th class="border border-slate-200 p-3 text-left w-2/5 bg-amber-50/60 text-amber-900">Lentille divergente (\(F_i\) à gauche, \(F_o\) à droite)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-slate-200 p-3 font-bold text-red-600">Rayon 1</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Arrive parallèle à l'axe principal \(\rightarrow\) ressort en passant par \(F_i\).</div>
+                </td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Arrive parallèle à l'axe principal \(\rightarrow\) ressort comme s'il provenait de \(F_i\) (pointillés).</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-3 font-bold text-emerald-600">Rayon 2</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Passe par \(F_o\) \(\rightarrow\) ressort parallèlement à l'axe principal.</div>
+                </td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Se dirige vers \(F_o\) (pointillés) \(\rightarrow\) ressort parallèlement à l'axe principal.</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-3 font-bold text-blue-600">Rayon 3</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Passe par le centre optique \(O\) \(\rightarrow\) traverse sans dévier.</div>
+                </td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-3 cursor-pointer hover:bg-blue-50/40 transition">
+                  <div class="reveal-target handwriting text-base">Passe par le centre optique \(O\) \(\rightarrow\) traverse sans dévier.</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Atelier interactif : Les 5 cas de la lentille convergente -->
+        <div class="pt-3 space-y-4">
+          <h3 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">2. Lentille convergente : Les 5 cas de formation d'images (Tracés interactifs)</h3>
+          <p class="text-xs text-slate-500">Clique sur chaque schéma pour tracer les 3 rayons principaux, puis clique sur les cases du tableau pour vérifier les 4 caractéristiques.</p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Cas a -->
+            <div class="space-y-2">
+              <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+                <div class="flex items-center justify-between mb-1">
+                  <div>
+                    <span class="font-semibold text-sm text-slate-800">Cas a) Objet au-delà de 2f</span>
+                    <span class="text-xs text-slate-500 ml-2">(p &gt; 2f)</span>
+                  </div>
+                  <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                    Cliquer pour tracer les rayons
+                  </span>
+                </div>
+                <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                  <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                  <polyline points="273,34 280,24 287,34" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="273,216 280,226 287,216" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                  <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                  <circle cx="215" cy="125" r="3.5" fill="#0284c7"/>
+                  <text x="208" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                  <circle cx="345" cy="125" r="3.5" fill="#dc2626"/>
+                  <text x="338" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                  <line x1="150" y1="120" x2="150" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="142" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="410" y1="120" x2="410" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="402" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="105" y1="125" x2="105" y2="77" stroke="#0f172a" stroke-width="3"/>
+                  <polygon points="100,86 105,77 110,86" fill="#0f172a"/>
+                  <text x="89" y="70" font-size="12" font-weight="700" fill="#0f172a">Objet</text>
+                  <g class="reveal-target opacity-0 transition-opacity duration-300">
+                    <line x1="105" y1="77" x2="280" y2="77" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="77" x2="494.0" y2="235.0" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="105" y1="77" x2="280" y2="153.4" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="153.4" x2="535" y2="153.4" stroke="#059669" stroke-width="2"/>
+                    <line x1="105" y1="77" x2="535.0" y2="194.9" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="383.4" y1="125" x2="383.4" y2="153.4" stroke="#7c3aed" stroke-width="3"/>
+                    <polygon points="378.4,144.4 383.4,153.4 388.4,144.4" fill="#7c3aed"/>
+                    <text x="367.4" y="168.4" class="handwriting" font-size="12" fill="#2563eb">Image</text>
+                  </g>
+                </svg>
+                <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+                </div>
+              </div>
+              <div onclick="toggleItem(this)" class="box-zone py-2 px-3 grid grid-cols-4 gap-2 text-center text-xs">
+                <div><span class="text-slate-400 block">Nature</span><span class="reveal-target handwriting font-bold text-sm">Réelle</span></div>
+                <div><span class="text-slate-400 block">Sens</span><span class="reveal-target handwriting font-bold text-sm">Inversée</span></div>
+                <div><span class="text-slate-400 block">Grandeur</span><span class="reveal-target handwriting font-bold text-sm">Réduite</span></div>
+                <div><span class="text-slate-400 block">Position (\(q\))</span><span class="reveal-target handwriting font-bold text-sm">\(f < q < 2f\)</span></div>
+              </div>
+            </div>
+
+            <!-- Cas b -->
+            <div class="space-y-2">
+              <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+                <div class="flex items-center justify-between mb-1">
+                  <div>
+                    <span class="font-semibold text-sm text-slate-800">Cas b) Objet à exactement 2f</span>
+                    <span class="text-xs text-slate-500 ml-2">(p = 2f)</span>
+                  </div>
+                  <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                    Cliquer pour tracer les rayons
+                  </span>
+                </div>
+                <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                  <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                  <polyline points="273,34 280,24 287,34" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="273,216 280,226 287,216" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                  <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                  <circle cx="205" cy="125" r="3.5" fill="#0284c7"/>
+                  <text x="198" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                  <circle cx="355" cy="125" r="3.5" fill="#dc2626"/>
+                  <text x="348" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                  <line x1="130" y1="120" x2="130" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="122" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="430" y1="120" x2="430" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="422" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="130" y1="125" x2="130" y2="80" stroke="#0f172a" stroke-width="3"/>
+                  <polygon points="125,89 130,80 135,89" fill="#0f172a"/>
+                  <text x="114" y="73" font-size="12" font-weight="700" fill="#0f172a">Objet</text>
+                  <g class="reveal-target opacity-0 transition-opacity duration-300">
+                    <line x1="130" y1="80" x2="280" y2="80" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="80" x2="535.0" y2="233.0" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="130" y1="80" x2="280" y2="170.0" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="170.0" x2="535" y2="170.0" stroke="#059669" stroke-width="2"/>
+                    <line x1="130" y1="80" x2="535.0" y2="201.5" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="430.0" y1="125" x2="430.0" y2="170.0" stroke="#7c3aed" stroke-width="3"/>
+                    <polygon points="425.0,161.0 430.0,170.0 435.0,161.0" fill="#7c3aed"/>
+                    <text x="414.0" y="185.0" class="handwriting" font-size="12" fill="#2563eb">Image</text>
+                  </g>
+                </svg>
+                <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+                </div>
+              </div>
+              <div onclick="toggleItem(this)" class="box-zone py-2 px-3 grid grid-cols-4 gap-2 text-center text-xs">
+                <div><span class="text-slate-400 block">Nature</span><span class="reveal-target handwriting font-bold text-sm">Réelle</span></div>
+                <div><span class="text-slate-400 block">Sens</span><span class="reveal-target handwriting font-bold text-sm">Inversée</span></div>
+                <div><span class="text-slate-400 block">Grandeur</span><span class="reveal-target handwriting font-bold text-sm">Même grandeur</span></div>
+                <div><span class="text-slate-400 block">Position (\(q\))</span><span class="reveal-target handwriting font-bold text-sm">\(q = 2f\)</span></div>
+              </div>
+            </div>
+
+            <!-- Cas c -->
+            <div class="space-y-2">
+              <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+                <div class="flex items-center justify-between mb-1">
+                  <div>
+                    <span class="font-semibold text-sm text-slate-800">Cas c) Objet entre Fₒ et 2f</span>
+                    <span class="text-xs text-slate-500 ml-2">(f &lt; p &lt; 2f)</span>
+                  </div>
+                  <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                    Cliquer pour tracer les rayons
+                  </span>
+                </div>
+                <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                  <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                  <polyline points="273,34 280,24 287,34" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="273,216 280,226 287,216" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                  <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                  <circle cx="205" cy="125" r="3.5" fill="#0284c7"/>
+                  <text x="198" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                  <circle cx="355" cy="125" r="3.5" fill="#dc2626"/>
+                  <text x="348" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                  <line x1="130" y1="120" x2="130" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="122" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="430" y1="120" x2="430" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="422" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="168" y1="125" x2="168" y2="87" stroke="#0f172a" stroke-width="3"/>
+                  <polygon points="163,96 168,87 173,96" fill="#0f172a"/>
+                  <text x="152" y="80" font-size="12" font-weight="700" fill="#0f172a">Objet</text>
+                  <g class="reveal-target opacity-0 transition-opacity duration-300">
+                    <line x1="168" y1="87" x2="280" y2="87" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="87" x2="535.0" y2="216.2" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="168" y1="87" x2="280" y2="202.0" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="202.0" x2="535" y2="202.0" stroke="#059669" stroke-width="2"/>
+                    <line x1="168" y1="87" x2="535.0" y2="211.5" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="507.0" y1="125" x2="507.0" y2="202.0" stroke="#7c3aed" stroke-width="3"/>
+                    <polygon points="502.0,193.0 507.0,202.0 512.0,193.0" fill="#7c3aed"/>
+                    <text x="491.0" y="217.0" class="handwriting" font-size="12" fill="#2563eb">Image</text>
+                  </g>
+                </svg>
+                <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+                </div>
+              </div>
+              <div onclick="toggleItem(this)" class="box-zone py-2 px-3 grid grid-cols-4 gap-2 text-center text-xs">
+                <div><span class="text-slate-400 block">Nature</span><span class="reveal-target handwriting font-bold text-sm">Réelle</span></div>
+                <div><span class="text-slate-400 block">Sens</span><span class="reveal-target handwriting font-bold text-sm">Inversée</span></div>
+                <div><span class="text-slate-400 block">Grandeur</span><span class="reveal-target handwriting font-bold text-sm">Agrandie</span></div>
+                <div><span class="text-slate-400 block">Position (\(q\))</span><span class="reveal-target handwriting font-bold text-sm">\(q > 2f\)</span></div>
+              </div>
+            </div>
+
+            <!-- Cas d -->
+            <div class="space-y-2">
+              <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+                <div class="flex items-center justify-between mb-1">
+                  <div>
+                    <span class="font-semibold text-sm text-slate-800">Cas d) Objet sur le foyer Fₒ</span>
+                    <span class="text-xs text-slate-500 ml-2">(p = f)</span>
+                  </div>
+                  <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                    Cliquer pour tracer les rayons
+                  </span>
+                </div>
+                <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                  <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                  <polyline points="273,34 280,24 287,34" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="273,216 280,226 287,216" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                  <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                  <circle cx="195" cy="125" r="3.5" fill="#0284c7"/>
+                  <text x="188" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                  <circle cx="365" cy="125" r="3.5" fill="#dc2626"/>
+                  <text x="358" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                  <line x1="110" y1="120" x2="110" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="102" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="450" y1="120" x2="450" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="442" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="195" y1="125" x2="195" y2="79" stroke="#0f172a" stroke-width="3"/>
+                  <polygon points="190,88 195,79 200,88" fill="#0f172a"/>
+                  <text x="179" y="72" font-size="12" font-weight="700" fill="#0f172a">Objet</text>
+                  <g class="reveal-target opacity-0 transition-opacity duration-300">
+                    <line x1="195" y1="79" x2="280" y2="79" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="79" x2="535.0" y2="217.0" stroke="#dc2626" stroke-width="2"/>
+                    <text x="300" y="42" class="handwriting" font-size="13" fill="#2563eb">Rayons émergents parallèles (aucune image)</text>
+                    <line x1="195" y1="79" x2="483.3" y2="235.0" stroke="#2563eb" stroke-width="2"/>
+                  </g>
+                </svg>
+                <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+                </div>
+              </div>
+              <div onclick="toggleItem(this)" class="box-zone py-2 px-3 text-center text-xs">
+                <span class="text-slate-400 block">Conclusion (Indice : le rayon 2 est impossible à tracer)</span>
+                <span class="reveal-target handwriting font-bold text-sm">Les rayons émergents sont parallèles : aucune image ne se forme (à l'infini).</span>
+              </div>
+            </div>
+
+            <!-- Cas e (loupe) -->
+            <div class="space-y-2 lg:col-span-2">
+              <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+                <div class="flex items-center justify-between mb-1">
+                  <div>
+                    <span class="font-semibold text-sm text-slate-800">Cas e) Objet entre Fₒ et O (loupe)</span>
+                    <span class="text-xs text-slate-500 ml-2">(0 &lt; p &lt; f)</span>
+                  </div>
+                  <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                    Cliquer pour tracer les rayons
+                  </span>
+                </div>
+                <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                  <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                  <polyline points="273,34 280,24 287,34" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="273,216 280,226 287,216" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                  <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                  <circle cx="175" cy="125" r="3.5" fill="#0284c7"/>
+                  <text x="168" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                  <circle cx="385" cy="125" r="3.5" fill="#dc2626"/>
+                  <text x="378" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                  <line x1="70" y1="120" x2="70" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="62" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="490" y1="120" x2="490" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="482" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="225" y1="125" x2="225" y2="91" stroke="#0f172a" stroke-width="3"/>
+                  <polygon points="220,100 225,91 230,100" fill="#0f172a"/>
+                  <text x="209" y="84" font-size="12" font-weight="700" fill="#0f172a">Objet</text>
+                  <g class="reveal-target opacity-0 transition-opacity duration-300">
+                    <line x1="225" y1="91" x2="280" y2="91" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="91" x2="535.0" y2="173.6" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="91" x2="164.5" y2="53.6" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="175" y1="125" x2="225" y2="91" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,4"/>
+                    <line x1="225" y1="91" x2="280" y2="53.6" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="53.6" x2="535" y2="53.6" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="53.6" x2="164.5" y2="53.6" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="225" y1="91" x2="457.9" y2="235.0" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="225" y1="91" x2="164.5" y2="53.6" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="164.5" y1="125" x2="164.5" y2="53.6" stroke="#7c3aed" stroke-width="3" stroke-dasharray="4,3"/>
+                    <polygon points="159.5,62.6 164.5,53.6 169.5,62.6" fill="#7c3aed"/>
+                    <text x="148.5" y="45.6" class="handwriting" font-size="12" fill="#2563eb">Image</text>
+                  </g>
+                </svg>
+                <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+                </div>
+              </div>
+              <div onclick="toggleItem(this)" class="box-zone py-2 px-3 grid grid-cols-4 gap-2 text-center text-xs">
+                <div><span class="text-slate-400 block">Nature</span><span class="reveal-target handwriting font-bold text-sm">Virtuelle</span></div>
+                <div><span class="text-slate-400 block">Sens</span><span class="reveal-target handwriting font-bold text-sm">Droite</span></div>
+                <div><span class="text-slate-400 block">Grandeur</span><span class="reveal-target handwriting font-bold text-sm">Agrandie</span></div>
+                <div><span class="text-slate-400 block">Position (\(q\))</span><span class="reveal-target handwriting font-bold text-sm">\(q < 0\) (même côté)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lentille divergente : Deux positions de l'objet -->
+        <div class="pt-3 space-y-4">
+          <h3 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">3. Lentille divergente : Deux positions de l'objet</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+                <div class="flex items-center justify-between mb-1">
+                  <div>
+                    <span class="font-semibold text-sm text-slate-800">Cas a) Objet éloigné de la lentille divergente</span>
+                    <span class="text-xs text-slate-500 ml-2">(p &gt; |f|)</span>
+                  </div>
+                  <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                    Cliquer pour tracer les rayons
+                  </span>
+                </div>
+                <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                  <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                  <polyline points="273,22 280,32 287,22" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="273,228 280,218 287,228" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                  <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                  <circle cx="375" cy="125" r="3.5" fill="#0284c7"/>
+                  <text x="368" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                  <circle cx="185" cy="125" r="3.5" fill="#dc2626"/>
+                  <text x="178" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                  <line x1="90" y1="120" x2="90" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="82" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="470" y1="120" x2="470" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="462" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="105" y1="125" x2="105" y2="69" stroke="#0f172a" stroke-width="3"/>
+                  <polygon points="100,78 105,69 110,78" fill="#0f172a"/>
+                  <text x="89" y="62" font-size="12" font-weight="700" fill="#0f172a">Objet</text>
+                  <g class="reveal-target opacity-0 transition-opacity duration-300">
+                    <line x1="105" y1="69" x2="280" y2="69" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="69" x2="371.6" y2="15.0" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="69" x2="185" y2="125" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="105" y1="69" x2="280" y2="105.3" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="105.3" x2="375" y2="125" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="280" y1="105.3" x2="535" y2="105.3" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="105.3" x2="218.4" y2="105.3" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="105" y1="69" x2="535.0" y2="206.6" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="105" y1="69" x2="218.4" y2="105.3" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="218.4" y1="125" x2="218.4" y2="105.3" stroke="#7c3aed" stroke-width="3" stroke-dasharray="4,3"/>
+                    <polygon points="213.4,114.3 218.4,105.3 223.4,114.3" fill="#7c3aed"/>
+                    <text x="202.4" y="97.3" class="handwriting" font-size="12" fill="#2563eb">Image</text>
+                  </g>
+                </svg>
+                <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+                </div>
+              </div>
+              <div onclick="toggleItem(this)" class="box-zone py-2 px-3 grid grid-cols-4 gap-2 text-center text-xs">
+                <div><span class="text-slate-400 block">Nature</span><span class="reveal-target handwriting font-bold text-sm">Virtuelle</span></div>
+                <div><span class="text-slate-400 block">Sens</span><span class="reveal-target handwriting font-bold text-sm">Droite</span></div>
+                <div><span class="text-slate-400 block">Grandeur</span><span class="reveal-target handwriting font-bold text-sm">Réduite</span></div>
+                <div><span class="text-slate-400 block">Position (\(q\))</span><span class="reveal-target handwriting font-bold text-sm">Entre \(F_i\) et \(O\) (\(q < 0\))</span></div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+                <div class="flex items-center justify-between mb-1">
+                  <div>
+                    <span class="font-semibold text-sm text-slate-800">Cas b) Objet proche de la lentille divergente</span>
+                    <span class="text-xs text-slate-500 ml-2">(0 &lt; p &lt; |f|)</span>
+                  </div>
+                  <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                    Cliquer pour tracer les rayons
+                  </span>
+                </div>
+                <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                  <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                  <polyline points="273,22 280,32 287,22" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="273,228 280,218 287,228" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                  <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                  <circle cx="395" cy="125" r="3.5" fill="#0284c7"/>
+                  <text x="388" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                  <circle cx="165" cy="125" r="3.5" fill="#dc2626"/>
+                  <text x="158" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                  <line x1="50" y1="120" x2="50" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="42" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="510" y1="120" x2="510" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="502" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="225" y1="125" x2="225" y2="73" stroke="#0f172a" stroke-width="3"/>
+                  <polygon points="220,82 225,73 230,82" fill="#0f172a"/>
+                  <text x="209" y="66" font-size="12" font-weight="700" fill="#0f172a">Objet</text>
+                  <g class="reveal-target opacity-0 transition-opacity duration-300">
+                    <line x1="225" y1="73" x2="280" y2="73" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="73" x2="408.3" y2="15.0" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="73" x2="165" y2="125" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="225" y1="73" x2="280" y2="89.8" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="89.8" x2="395" y2="125" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="280" y1="89.8" x2="535" y2="89.8" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="89.8" x2="242.8" y2="89.8" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="225" y1="73" x2="396.3" y2="235.0" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="225" y1="73" x2="242.8" y2="89.8" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="242.8" y1="125" x2="242.8" y2="89.8" stroke="#7c3aed" stroke-width="3" stroke-dasharray="4,3"/>
+                    <polygon points="237.8,98.8 242.8,89.8 247.8,98.8" fill="#7c3aed"/>
+                    <text x="226.8" y="81.8" class="handwriting" font-size="12" fill="#2563eb">Image</text>
+                  </g>
+                </svg>
+                <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+                </div>
+              </div>
+              <div onclick="toggleItem(this)" class="box-zone py-2 px-3 grid grid-cols-4 gap-2 text-center text-xs">
+                <div><span class="text-slate-400 block">Nature</span><span class="reveal-target handwriting font-bold text-sm">Virtuelle</span></div>
+                <div><span class="text-slate-400 block">Sens</span><span class="reveal-target handwriting font-bold text-sm">Droite</span></div>
+                <div><span class="text-slate-400 block">Grandeur</span><span class="reveal-target handwriting font-bold text-sm">Réduite</span></div>
+                <div><span class="text-slate-400 block">Position (\(q\))</span><span class="reveal-target handwriting font-bold text-sm">Entre \(F_i\) et \(O\) (\(q < 0\))</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille 2x2 : À retenir & Erreur fatale (Section 4.2) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 shadow-sm">
+          <h4 class="font-bold text-amber-900 text-sm flex items-center gap-2 mb-2">
+            <span>⭐</span> À retenir — Nature et sens de l'image
+          </h4>
+          <ul class="text-sm text-amber-950 space-y-1.5 list-disc list-inside">
+            <li>Une image <strong>réelle</strong> (rayons réfractés qui se croisent) est toujours <strong>inversée</strong>.</li>
+            <li>Une image <strong>virtuelle</strong> (prolongements en pointillés) est toujours <strong>droite</strong>.</li>
+            <li>Une lentille divergente donne toujours la même combinaison : <strong>V – D – R</strong> (Virtuelle, Droite, Réduite, entre \(F_i\) et \(O\)).</li>
+          </ul>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 shadow-sm">
+          <h4 class="font-bold text-red-900 text-sm flex items-center gap-2 mb-2">
+            <span>🛑</span> Erreur fatale — Inversion des foyers
+          </h4>
+          <p class="text-sm text-red-950 mb-1.5">
+            <span class="line-through text-red-700/80">Tracer le rayon parallèle d'une lentille divergente en le faisant passer par le foyer de droite !</span>
+          </p>
+          <p class="text-xs text-red-900 leading-relaxed">
+            <strong>Correction :</strong> Pour une lentille divergente, \(F_i\) est du <strong>même côté que l'objet</strong> (à gauche). Le rayon parallèle diverge vers le haut à partir de \(F_i\) (prolongement en pointillés vers la gauche).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4.3 : LES RELATIONS MATHÉMATIQUES POUR LES LENTILLES          -->
+    <!-- ===================================================================== -->
+    <section id="sec-4-3" class="space-y-5 scroll-mt-28">
+      <div class="flex items-center gap-3">
+        <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold tracking-wide">SECTION 4.3</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Les relations mathématiques pour les lentilles</h2>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm space-y-6">
+        <!-- Formules encadrées (\frac corrigé) -->
+        <div>
+          <h3 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-3">1. Formules des lentilles minces et convention de signes</h3>
+          <p class="text-sm text-slate-700 mb-3">Les relations mathématiques et la convention de signes des lentilles minces sont identiques à celles des miroirs courbes :</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-blue-50/70 border border-blue-200 rounded-xl p-4 text-center">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-blue-700">Relation des foyers conjugués</span>
+              <div class="text-xl font-bold text-slate-900 mt-1">\[\frac{1}{f} = \frac{1}{p} + \frac{1}{q}\]</div>
+            </div>
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-blue-700">Formule du grandissement</span>
+              <div class="text-xl font-bold text-slate-900 mt-1">\[G = \frac{h_i}{h_o} = -\frac{q}{p}\]</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tableau convention de signes (cliquable) -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse border border-slate-200">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800">
+                <th class="border border-slate-200 p-2.5 text-left">Symbole</th>
+                <th class="border border-slate-200 p-2.5 text-left">Signification</th>
+                <th class="border border-slate-200 p-2.5 text-left bg-emerald-50/70 text-emerald-900">Signe positif (\(+\))</th>
+                <th class="border border-slate-200 p-2.5 text-left bg-rose-50/70 text-rose-900">Signe négatif (\(-\))</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-slate-200 p-2.5 font-bold">\(p\) et \(h_o\)</td>
+                <td class="border border-slate-200 p-2.5">Distance objet-lentille et hauteur de l'objet</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-2.5 cursor-pointer hover:bg-blue-50/40"><span class="reveal-target handwriting font-semibold">Toujours positifs</span></td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-2.5 cursor-pointer hover:bg-blue-50/40"><span class="reveal-target handwriting font-semibold">Jamais</span></td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-2.5 font-bold">\(f\)</td>
+                <td class="border border-slate-200 p-2.5">Longueur focale</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-2.5 cursor-pointer hover:bg-blue-50/40"><span class="reveal-target handwriting font-semibold">Lentille convergente</span></td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-2.5 cursor-pointer hover:bg-blue-50/40"><span class="reveal-target handwriting font-semibold">Lentille divergente</span></td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-2.5 font-bold">\(q\)</td>
+                <td class="border border-slate-200 p-2.5">Distance image-lentille</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-2.5 cursor-pointer hover:bg-blue-50/40"><span class="reveal-target handwriting font-semibold">Image réelle (côté opposé à l'objet)</span></td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-2.5 cursor-pointer hover:bg-blue-50/40"><span class="reveal-target handwriting font-semibold">Image virtuelle (même côté que l'objet)</span></td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-2.5 font-bold">\(h_i\) et \(G\)</td>
+                <td class="border border-slate-200 p-2.5">Hauteur de l'image et grandissement</td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-2.5 cursor-pointer hover:bg-blue-50/40"><span class="reveal-target handwriting font-semibold">Image droite (donc virtuelle)</span></td>
+                <td onclick="toggleItem(this)" class="border border-slate-200 p-2.5 cursor-pointer hover:bg-blue-50/40"><span class="reveal-target handwriting font-semibold">Image inversée (donc réelle)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Exemple guidé & Mon exemple -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+          <!-- Exemple guidé au tableau (\text, \frac, \times corrigés) -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 space-y-3">
+            <h4 class="font-bold text-slate-800 text-sm">2. Exemple guidé au tableau</h4>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Un objet de \(4{,}0\text{ cm}\) de hauteur est placé à \(30{,}0\text{ cm}\) d'une lentille convergente de longueur focale \(f = 10{,}0\text{ cm}\). Calcule \(q\), \(h_i\) et interprète les signes.
+            </p>
+            <div onclick="toggleItem(this)" class="box-zone space-y-2">
+              <p class="reveal-placeholder no-print text-xs text-slate-400 italic">Cliquer pour révéler la démarche...</p>
+              <div class="reveal-target handwriting text-sm space-y-1.5">
+                <p><strong>Données :</strong> \(h_o = 4{,}0\text{ cm}\), \(p = 30{,}0\text{ cm}\), \(f = +10{,}0\text{ cm}\)</p>
+                <p><strong>1) Position \(q\) :</strong> \(\frac{1}{q} = \frac{1}{10{,}0} - \frac{1}{30{,}0} = \frac{2}{30{,}0} \Rightarrow q = +15{,}0\text{ cm}\)</p>
+                <p><strong>2) Hauteur \(h_i\) :</strong> \(h_i = -h_o \frac{q}{p} = -4{,}0 \times \frac{15{,}0}{30{,}0} = -2{,}0\text{ cm}\)</p>
+                <p><strong>Interprétation :</strong> \(q > 0\) (image réelle) et \(h_i < 0\) (inversée, réduite de moitié).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mon exemple (Espace vide pour l'élève) -->
+          <div class="border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between min-h-[210px]">
+            <div>
+              <h4 class="font-bold text-slate-800 text-sm mb-1">3. Mon exemple (à noter en classe)</h4>
+              <p class="text-xs text-slate-400">Espace réservé pour ton exemple personnel ou supplémentaire :</p>
+            </div>
+            <div class="flex-1 my-3 border-b border-dashed border-slate-200"></div>
+            <div class="grid grid-cols-2 gap-2 text-xs text-slate-400 pt-2 border-t border-slate-100">
+              <span>Données : ______________</span>
+              <span>Réponse : ______________</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille 2x2 : À retenir & Erreur fatale (Section 4.3) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 shadow-sm">
+          <h4 class="font-bold text-amber-900 text-sm flex items-center gap-2 mb-2">
+            <span>⭐</span> À retenir — Validation algébrique
+          </h4>
+          <ul class="text-sm text-amber-950 space-y-1.5 list-disc list-inside">
+            <li>Après avoir calculé \(\frac{1}{f} - \frac{1}{p}\), n'oublie jamais d'<strong>inverser la fraction</strong> (\(x^{-1}\)) pour isoler \(q\) !</li>
+            <li>Les signes de \(q\) et \(h_i\) (ou \(G\)) sont toujours <strong>opposés</strong> : si \(q > 0\), alors \(h_i < 0\) et \(G < 0\).</li>
+          </ul>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 shadow-sm">
+          <h4 class="font-bold text-red-900 text-sm flex items-center gap-2 mb-2">
+            <span>🛑</span> Erreur fatale — Oubli du signe négatif
+          </h4>
+          <p class="text-sm text-red-950 mb-1.5">
+            <span class="line-through text-red-700/80">« Une lentille divergente a une focale de 30 cm, donc \(f = 30\). »</span>
+          </p>
+          <p class="text-xs text-red-900 leading-relaxed">
+            <strong>Correction :</strong> L'énoncé dit souvent « longueur focale de 30 cm » en valeur absolue. Dès que tu lis le mot <strong>divergente</strong>, écris immédiatement <strong>\(f = -30\text{ cm}\)</strong> dans tes données !
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5 : PRATIQUE GRADUÉE (EXERCICES DU CAHIER MAISON)             -->
+    <!-- ===================================================================== -->
+    <section id="sec-pratique" class="space-y-6 scroll-mt-28">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Mise en pratique</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Exercices gradués — Cahier d'entraînement</h2>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">🍏 Doux</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">🌮 Moyen</span>
+          <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">🌶️ Épicé</span>
+        </div>
+      </div>
+
+      <!-- ==================== NIVEAU DOUX ==================== -->
+      <div class="space-y-4">
+        <h3 class="text-lg font-bold text-emerald-800 flex items-center gap-2">
+          <span>🍏</span> Niveau Doux — Identification, concepts et application directe
+        </h3>
+
+        <!-- Ex 1 -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="font-bold text-slate-800 text-sm sm:text-base">Exercice 1 — Classifier des lentilles et situer le foyer</h4>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Section 4.1</span>
+          </div>
+          <p class="text-sm text-slate-700">
+            <strong>Partie A :</strong> On envoie trois rayons parallèles sur une lentille <strong>plan-concave</strong> (face plane à gauche, face creuse à droite). Nomme sa catégorie, précise la nature de son foyer \(F_i\) et complète le tracé.
+          </p>
+          <div onclick="toggleItem(this)" class="reveal-card cursor-pointer bg-slate-50 border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-semibold text-slate-600">Schéma de la lentille plan-concave</span>
+              <span class="no-print text-[11px] text-blue-600 font-medium reveal-hint">Cliquer pour révéler le foyer et les rayons</span>
+            </div>
+            <svg viewBox="0 0 520 150" class="w-full h-auto bg-white rounded border border-slate-100">
+              <line x1="20" y1="75" x2="500" y2="75" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,4"/>
+              <path d="M 275,25 L 298,25 Q 283,75 298,125 L 275,125 Z" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+              <circle cx="283" cy="75" r="2.5" fill="#0f172a"/>
+              <text x="278" y="88" font-size="10" font-weight="700">O</text>
+              <line x1="60" y1="45" x2="283" y2="45" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="60" y1="75" x2="283" y2="75" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="60" y1="105" x2="283" y2="105" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="283" y1="45" x2="430" y2="12" stroke="#dc2626" stroke-width="2"/>
+              <g class="reveal-target opacity-0 transition-opacity duration-300">
+                <line x1="150" y1="75" x2="283" y2="45" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+                <line x1="283" y1="75" x2="440" y2="75" stroke="#dc2626" stroke-width="2"/>
+                <line x1="150" y1="75" x2="283" y2="105" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+                <line x1="283" y1="105" x2="430" y2="138" stroke="#dc2626" stroke-width="2"/>
+                <circle cx="150" cy="75" r="4" fill="#dc2626"/>
+                <text x="122" y="64" class="handwriting" font-size="13" fill="#2563eb">Fᵢ (virtuel)</text>
+              </g>
+            </svg>
+            <div class="reveal-target handwriting text-sm mt-2">
+              Réponse : Lentille <strong>plan-concave</strong>, donc <strong>divergente</strong>. Son foyer \(F_i\) est <strong>virtuel</strong> car ce sont les prolongements des rayons réfractés qui se croisent du même côté que la lumière incidente.
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-700 pt-1">
+            <strong>Partie B :</strong> Parmi les lentilles <strong>A</strong> (biconcave), <strong>B</strong> (plan-convexe), <strong>C</strong> (ménisque divergent) et <strong>D</strong> (biconvexe) :
+          </p>
+          <div onclick="toggleItem(this)" class="box-zone text-sm">
+            <p class="reveal-placeholder no-print text-xs text-slate-400 italic">Cliquer pour vérifier les réponses...</p>
+            <div class="reveal-target handwriting text-sm space-y-1">
+              <p>a) Foyer réel : <strong>B et D</strong> (convergentes) &nbsp;|&nbsp; b) Peuvent servir de loupe : <strong>B et D</strong></p>
+              <p>c) Longueur focale négative (\(f < 0\)) : <strong>A et C</strong> (divergentes) &nbsp;|&nbsp; d) Plus une face est courbée, plus son rayon de courbure \(R\) est <strong>petit</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ex 2 -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="font-bold text-slate-800 text-sm sm:text-base">Exercice 2 — Lumière provenant du Soleil (objet à l'infini)</h4>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Section 4.2</span>
+          </div>
+          <p class="text-sm text-slate-700">
+            On oriente une lentille vers le Soleil de façon que les rayons arrivent parallèlement à l'axe principal. Précise la position et la nature de l'image du Soleil pour chaque type de lentille.
+          </p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+              <div class="flex items-center justify-between mb-1">
+                <div>
+                  <span class="font-semibold text-sm text-slate-800">a) Lentille convergente</span>
+                </div>
+                <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                  Cliquer pour tracer les rayons
+                </span>
+              </div>
+              <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                <polyline points="273,34 280,24 287,34" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="273,216 280,226 287,216" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                <circle cx="185" cy="125" r="3.5" fill="#0284c7"/>
+                <text x="178" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                <circle cx="375" cy="125" r="3.5" fill="#dc2626"/>
+                <text x="368" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                <line x1="35" y1="83" x2="280" y2="83" stroke="#f59e0b" stroke-width="2.2"/>
+                <polygon points="235,79 245,83 235,87" fill="#f59e0b"/>
+                <line x1="35" y1="125" x2="280" y2="125" stroke="#f59e0b" stroke-width="2.2"/>
+                <polygon points="235,121 245,125 235,129" fill="#f59e0b"/>
+                <line x1="35" y1="167" x2="280" y2="167" stroke="#f59e0b" stroke-width="2.2"/>
+                <polygon points="235,163 245,167 235,171" fill="#f59e0b"/>
+                <g class="reveal-target opacity-0 transition-opacity duration-300">
+                  <line x1="280" y1="83" x2="525" y2="191.3" stroke="#dc2626" stroke-width="2.2"/>
+                  <line x1="280" y1="125" x2="525" y2="125" stroke="#dc2626" stroke-width="2.2"/>
+                  <line x1="280" y1="167" x2="525" y2="58.7" stroke="#dc2626" stroke-width="2.2"/>
+                  <circle cx="375" cy="125" r="5.5" fill="#dc2626" fill-opacity="0.25" stroke="#dc2626" stroke-width="2"/>
+                  <text x="339" y="113" class="handwriting" font-size="13" fill="#2563eb">Image ponctuelle sur Fᵢ</text>
+                </g>
+              </svg>
+              <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+              </div>
+            </div>
+
+            <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+              <div class="flex items-center justify-between mb-1">
+                <div>
+                  <span class="font-semibold text-sm text-slate-800">b) Lentille divergente</span>
+                </div>
+                <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                  Cliquer pour tracer les rayons
+                </span>
+              </div>
+              <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                <polyline points="273,22 280,32 287,22" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="273,228 280,218 287,228" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                <circle cx="375" cy="125" r="3.5" fill="#0284c7"/>
+                <text x="368" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                <circle cx="185" cy="125" r="3.5" fill="#dc2626"/>
+                <text x="178" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                <line x1="35" y1="83" x2="280" y2="83" stroke="#f59e0b" stroke-width="2.2"/>
+                <polygon points="235,79 245,83 235,87" fill="#f59e0b"/>
+                <line x1="35" y1="125" x2="280" y2="125" stroke="#f59e0b" stroke-width="2.2"/>
+                <polygon points="235,121 245,125 235,129" fill="#f59e0b"/>
+                <line x1="35" y1="167" x2="280" y2="167" stroke="#f59e0b" stroke-width="2.2"/>
+                <polygon points="235,163 245,167 235,171" fill="#f59e0b"/>
+                <g class="reveal-target opacity-0 transition-opacity duration-300">
+                  <line x1="185" y1="125" x2="280" y2="83" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,4"/>
+                  <line x1="280" y1="83" x2="525" y2="-25.3" stroke="#dc2626" stroke-width="2.2"/>
+                  <line x1="280" y1="125" x2="525" y2="125" stroke="#dc2626" stroke-width="2.2"/>
+                  <line x1="185" y1="125" x2="280" y2="167" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,4"/>
+                  <line x1="280" y1="167" x2="525" y2="275.3" stroke="#dc2626" stroke-width="2.2"/>
+                  <circle cx="185" cy="125" r="5.5" fill="#dc2626" fill-opacity="0.25" stroke="#dc2626" stroke-width="2"/>
+                  <text x="149" y="113" class="handwriting" font-size="13" fill="#2563eb">Image ponctuelle sur Fᵢ</text>
+                </g>
+              </svg>
+              <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ex 3, 4, 5 (\frac, \text, \times corrigés) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Exercice 3 • Lentille convergente</span>
+              <p class="text-sm text-slate-700 mt-2">
+                On place un objet de \(6{,}0\text{ cm}\) de hauteur à \(12{,}0\text{ cm}\) d'une lentille convergente de longueur focale \(30{,}0\text{ cm}\). Calcule \(q\) et \(h_i\).
+              </p>
+            </div>
+            <div onclick="toggleItem(this)" class="box-zone">
+              <p class="reveal-placeholder no-print text-xs text-slate-400 italic">Cliquer pour la solution...</p>
+              <div class="reveal-target handwriting text-xs sm:text-sm space-y-1">
+                <p><strong>Données :</strong> \(h_o = 6{,}0\text{ cm}\), \(p = 12{,}0\text{ cm}\), \(f = +30{,}0\text{ cm}\)</p>
+                <p>\(\frac{1}{q} = \frac{1}{30{,}0} - \frac{1}{12{,}0} = -\frac{3}{60{,}0} \Rightarrow \mathbf{q = -20{,}0\text{ cm}}\)</p>
+                <p>\(h_i = -6{,}0 \times \frac{-20{,}0}{12{,}0} = \mathbf{+10{,}0\text{ cm}}\)</p>
+                <p>Image : <strong>virtuelle et droite</strong>.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Exercice 4 • Lentille divergente</span>
+              <p class="text-sm text-slate-700 mt-2">
+                Jade place un objet de \(33\text{ cm}\) de hauteur à \(80\text{ cm}\) d'une lentille divergente dont la longueur focale est de \(40\text{ cm}\). Quelle est la hauteur \(h_i\) ?
+              </p>
+            </div>
+            <div onclick="toggleItem(this)" class="box-zone">
+              <p class="reveal-placeholder no-print text-xs text-slate-400 italic">Cliquer pour la solution...</p>
+              <div class="reveal-target handwriting text-xs sm:text-sm space-y-1">
+                <p><strong>Données :</strong> \(h_o = 33\text{ cm}\), \(p = 80\text{ cm}\), \(f = -40\text{ cm}\)</p>
+                <p>\(\frac{1}{q} = -\frac{1}{40} - \frac{1}{80} = -\frac{3}{80} \Rightarrow \mathbf{q = -26{,}7\text{ cm}}\)</p>
+                <p>\(h_i = -33 \times \frac{-26{,}7}{80} = \mathbf{+11\text{ cm}}\)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Exercice 5 • Grandissement</span>
+              <p class="text-sm text-slate-700 mt-2">
+                On place un objet à \(20\text{ cm}\) d'une lentille divergente dont la longueur focale est de \(30\text{ cm}\). Détermine \(q\) et le grandissement \(G\).
+              </p>
+            </div>
+            <div onclick="toggleItem(this)" class="box-zone">
+              <p class="reveal-placeholder no-print text-xs text-slate-400 italic">Cliquer pour la solution...</p>
+              <div class="reveal-target handwriting text-xs sm:text-sm space-y-1">
+                <p><strong>Données :</strong> \(p = 20\text{ cm}\), \(f = -30\text{ cm}\)</p>
+                <p>\(\frac{1}{q} = -\frac{1}{30} - \frac{1}{20} = -\frac{5}{60} \Rightarrow \mathbf{q = -12\text{ cm}}\)</p>
+                <p>\(G = -\frac{-12}{20} = \mathbf{+0{,}60}\)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== NIVEAU MOYEN ==================== -->
+      <div class="space-y-4 pt-2">
+        <h3 class="text-lg font-bold text-amber-800 flex items-center gap-2">
+          <span>🌮</span> Niveau Moyen — Tracés à l'échelle
+        </h3>
+
+        <!-- Ex 6 : Tracés à l'échelle (\text corrigé) -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="font-bold text-slate-800 text-sm sm:text-base">Exercice 6 — Tracés à l'échelle sur grille (1 carré = 5 mm)</h4>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Section 4.2</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+                <div class="flex items-center justify-between mb-1">
+                  <div>
+                    <span class="font-semibold text-sm text-slate-800">Tracé a) Lentille convergente à l'échelle (1 carré = 5 mm)</span>
+                    <span class="text-xs text-slate-500 ml-2">Échelle 1:10 → 1 cm = 10 cm réels (f = 2 cm, p = 10 cm, hₒ = 3 cm)</span>
+                  </div>
+                  <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                    Cliquer pour tracer les rayons
+                  </span>
+                </div>
+                <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                  <line x1="20" y1="15" x2="20" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="30" y1="15" x2="30" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="40" y1="15" x2="40" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="50" y1="15" x2="50" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="60" y1="15" x2="60" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="70" y1="15" x2="70" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="80" y1="15" x2="80" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="90" y1="15" x2="90" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="100" y1="15" x2="100" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="110" y1="15" x2="110" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="120" y1="15" x2="120" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="130" y1="15" x2="130" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="140" y1="15" x2="140" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="150" y1="15" x2="150" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="160" y1="15" x2="160" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="170" y1="15" x2="170" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="180" y1="15" x2="180" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="190" y1="15" x2="190" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="200" y1="15" x2="200" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="210" y1="15" x2="210" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="220" y1="15" x2="220" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="230" y1="15" x2="230" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="240" y1="15" x2="240" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="250" y1="15" x2="250" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="260" y1="15" x2="260" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="270" y1="15" x2="270" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="280" y1="15" x2="280" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="290" y1="15" x2="290" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="300" y1="15" x2="300" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="310" y1="15" x2="310" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="320" y1="15" x2="320" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="330" y1="15" x2="330" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="340" y1="15" x2="340" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="350" y1="15" x2="350" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="360" y1="15" x2="360" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="370" y1="15" x2="370" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="380" y1="15" x2="380" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="390" y1="15" x2="390" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="400" y1="15" x2="400" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="410" y1="15" x2="410" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="420" y1="15" x2="420" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="430" y1="15" x2="430" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="440" y1="15" x2="440" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="450" y1="15" x2="450" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="460" y1="15" x2="460" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="470" y1="15" x2="470" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="480" y1="15" x2="480" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="490" y1="15" x2="490" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="500" y1="15" x2="500" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="510" y1="15" x2="510" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="520" y1="15" x2="520" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="530" y1="15" x2="530" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="540" y1="15" x2="540" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="25" x2="540" y2="25" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="35" x2="540" y2="35" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="45" x2="540" y2="45" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="55" x2="540" y2="55" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="65" x2="540" y2="65" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="75" x2="540" y2="75" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="85" x2="540" y2="85" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="95" x2="540" y2="95" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="105" x2="540" y2="105" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="115" x2="540" y2="115" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="135" x2="540" y2="135" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="145" x2="540" y2="145" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="155" x2="540" y2="155" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="165" x2="540" y2="165" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="175" x2="540" y2="175" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="185" x2="540" y2="185" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="195" x2="540" y2="195" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="205" x2="540" y2="205" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="215" x2="540" y2="215" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="225" x2="540" y2="225" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                  <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                  <polyline points="273,34 280,24 287,34" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="273,216 280,226 287,216" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                  <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                  <circle cx="240" cy="125" r="3.5" fill="#0284c7"/>
+                  <text x="233" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                  <circle cx="320" cy="125" r="3.5" fill="#dc2626"/>
+                  <text x="313" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                  <line x1="200" y1="120" x2="200" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="192" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="360" y1="120" x2="360" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="352" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="80" y1="125" x2="80" y2="65" stroke="#0f172a" stroke-width="3"/>
+                  <polygon points="75,74 80,65 85,74" fill="#0f172a"/>
+                  <text x="64" y="58" font-size="12" font-weight="700" fill="#0f172a">Objet</text>
+                  <g class="reveal-target opacity-0 transition-opacity duration-300">
+                    <line x1="80" y1="65" x2="280" y2="65" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="65" x2="393.3" y2="235.0" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="80" y1="65" x2="280" y2="140.0" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="140.0" x2="535" y2="140.0" stroke="#059669" stroke-width="2"/>
+                    <line x1="80" y1="65" x2="535.0" y2="201.5" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="330.0" y1="125" x2="330.0" y2="140.0" stroke="#7c3aed" stroke-width="3"/>
+                    <polygon points="325.0,131.0 330.0,140.0 335.0,131.0" fill="#7c3aed"/>
+                    <text x="314.0" y="155.0" class="handwriting" font-size="12" fill="#2563eb">Image</text>
+                  </g>
+                </svg>
+                <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+                </div>
+              </div>
+              <div onclick="toggleItem(this)" class="box-zone text-xs sm:text-sm">
+                <p class="reveal-placeholder no-print text-xs text-slate-400 italic">Cliquer pour vérifier les mesures...</p>
+                <div class="reveal-target handwriting">
+                  <strong>Mesures réelles :</strong> \(q = 25\text{ cm}\) (\(2{,}5\text{ cm}\) sur grille) &nbsp;|&nbsp; \(h_i = -7{,}5\text{ cm}\) (\(-0{,}75\text{ cm}\)) &nbsp;|&nbsp; Réelle, inversée, réduite.
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div onclick="toggleItem(this)" class="reveal-card cursor-pointer group bg-white border border-slate-200 rounded-lg p-3 hover:border-blue-400 transition relative">
+                <div class="flex items-center justify-between mb-1">
+                  <div>
+                    <span class="font-semibold text-sm text-slate-800">Tracé b) Lentille divergente à l'échelle (1 carré = 5 mm)</span>
+                    <span class="text-xs text-slate-500 ml-2">Échelle 1:3 → 1 cm = 3 cm réels (f = -4 cm, p = 8 cm, hₒ = 3 cm)</span>
+                  </div>
+                  <span class="no-print text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded group-hover:bg-blue-100 transition reveal-hint">
+                    Cliquer pour tracer les rayons
+                  </span>
+                </div>
+                <svg viewBox="0 0 560 250" class="w-full h-auto rounded border border-slate-100 bg-slate-50/50">
+                  <line x1="20" y1="15" x2="20" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="30" y1="15" x2="30" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="40" y1="15" x2="40" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="50" y1="15" x2="50" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="60" y1="15" x2="60" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="70" y1="15" x2="70" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="80" y1="15" x2="80" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="90" y1="15" x2="90" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="100" y1="15" x2="100" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="110" y1="15" x2="110" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="120" y1="15" x2="120" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="130" y1="15" x2="130" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="140" y1="15" x2="140" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="150" y1="15" x2="150" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="160" y1="15" x2="160" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="170" y1="15" x2="170" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="180" y1="15" x2="180" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="190" y1="15" x2="190" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="200" y1="15" x2="200" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="210" y1="15" x2="210" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="220" y1="15" x2="220" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="230" y1="15" x2="230" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="240" y1="15" x2="240" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="250" y1="15" x2="250" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="260" y1="15" x2="260" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="270" y1="15" x2="270" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="280" y1="15" x2="280" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="290" y1="15" x2="290" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="300" y1="15" x2="300" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="310" y1="15" x2="310" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="320" y1="15" x2="320" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="330" y1="15" x2="330" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="340" y1="15" x2="340" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="350" y1="15" x2="350" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="360" y1="15" x2="360" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="370" y1="15" x2="370" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="380" y1="15" x2="380" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="390" y1="15" x2="390" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="400" y1="15" x2="400" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="410" y1="15" x2="410" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="420" y1="15" x2="420" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="430" y1="15" x2="430" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="440" y1="15" x2="440" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="450" y1="15" x2="450" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="460" y1="15" x2="460" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="470" y1="15" x2="470" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="480" y1="15" x2="480" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="490" y1="15" x2="490" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="500" y1="15" x2="500" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="510" y1="15" x2="510" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="520" y1="15" x2="520" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="530" y1="15" x2="530" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="540" y1="15" x2="540" y2="235" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="25" x2="540" y2="25" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="35" x2="540" y2="35" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="45" x2="540" y2="45" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="55" x2="540" y2="55" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="65" x2="540" y2="65" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="75" x2="540" y2="75" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="85" x2="540" y2="85" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="95" x2="540" y2="95" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="105" x2="540" y2="105" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="115" x2="540" y2="115" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="135" x2="540" y2="135" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="145" x2="540" y2="145" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="155" x2="540" y2="155" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="165" x2="540" y2="165" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="175" x2="540" y2="175" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="185" x2="540" y2="185" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="195" x2="540" y2="195" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="205" x2="540" y2="205" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="215" x2="540" y2="215" stroke="#e2e8f0" stroke-width="0.6"/>
+                  <line x1="20" y1="225" x2="540" y2="225" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="20" y1="125" x2="540" y2="125" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+                  <line x1="280" y1="24" x2="280" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+                  <polyline points="273,22 280,32 287,22" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="273,228 280,218 287,228" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="280" cy="125" r="3" fill="#0f172a"/>
+                  <text x="285" y="140" font-size="12" font-weight="700" fill="#334155">O</text>
+                  <circle cx="360" cy="125" r="3.5" fill="#0284c7"/>
+                  <text x="353" y="142" font-size="12" font-weight="700" fill="#0369a1">F<tspan dy="3" font-size="9">o</tspan></text>
+                  <circle cx="200" cy="125" r="3.5" fill="#dc2626"/>
+                  <text x="193" y="142" font-size="12" font-weight="700" fill="#b91c1c">F<tspan dy="3" font-size="9">i</tspan></text>
+                  <line x1="120" y1="120" x2="120" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="112" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="440" y1="120" x2="440" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="432" y="142" font-size="11" fill="#64748b">2f</text>
+                  <line x1="120" y1="125" x2="120" y2="65" stroke="#0f172a" stroke-width="3"/>
+                  <polygon points="115,74 120,65 125,74" fill="#0f172a"/>
+                  <text x="104" y="58" font-size="12" font-weight="700" fill="#0f172a">Objet</text>
+                  <g class="reveal-target opacity-0 transition-opacity duration-300">
+                    <line x1="120" y1="65" x2="280" y2="65" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="65" x2="346.7" y2="15.0" stroke="#dc2626" stroke-width="2"/>
+                    <line x1="280" y1="65" x2="200" y2="125" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="120" y1="65" x2="280" y2="105.0" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="105.0" x2="360" y2="125" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="280" y1="105.0" x2="535" y2="105.0" stroke="#059669" stroke-width="2"/>
+                    <line x1="280" y1="105.0" x2="226.7" y2="105.0" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="120" y1="65" x2="535.0" y2="220.6" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="120" y1="65" x2="226.7" y2="105.0" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4,4"/>
+                    <line x1="226.7" y1="125" x2="226.7" y2="105.0" stroke="#7c3aed" stroke-width="3" stroke-dasharray="4,3"/>
+                    <polygon points="221.7,114.0 226.7,105.0 231.7,114.0" fill="#7c3aed"/>
+                    <text x="210.7" y="97.0" class="handwriting" font-size="12" fill="#2563eb">Image</text>
+                  </g>
+                </svg>
+                <div class="no-print flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Rayon 1 (parallèle → Fᵢ)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Rayon 2 (Fₒ → parallèle)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Rayon 3 (centre O)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-purple-600 inline-block"></span> Image formée</span>
+                </div>
+              </div>
+              <div onclick="toggleItem(this)" class="box-zone text-xs sm:text-sm">
+                <p class="reveal-placeholder no-print text-xs text-slate-400 italic">Cliquer pour vérifier les mesures...</p>
+                <div class="reveal-target handwriting">
+                  <strong>Mesures réelles :</strong> \(q = -8{,}0\text{ cm}\) (\(-2{,}67\text{ cm}\) sur grille) &nbsp;|&nbsp; \(h_i = +3{,}0\text{ cm}\) (\(+1{,}0\text{ cm}\)) &nbsp;|&nbsp; Virtuelle, droite, réduite.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== NIVEAU ÉPICÉ ==================== -->
+      <div class="space-y-4 pt-2">
+        <h3 class="text-lg font-bold text-rose-800 flex items-center gap-2">
+          <span>🌶️</span> Niveau Épicé — Problème de synthèse
+        </h3>
+
+        <div class="bg-white border border-rose-200 rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="font-bold text-slate-900 text-base">Exercice 7 — Photographie animalière en forêt</h4>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Synthèse Chapitre 4</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Carmelle et Roger installent un appareil photo automatique en forêt pour photographier des orignaux. Le détecteur numérique où se forme l'image est situé à \(q = 4{,}0\text{ cm}\) derrière l'objectif.
+          </p>
+          <ol class="text-sm text-slate-800 space-y-1 pl-1">
+            <li><strong>a)</strong> Pourquoi l'objectif de l'appareil photo doit-il être une lentille convergente ?</li>
+            <li><strong>b)</strong> La taille moyenne d'un orignal est de \(1{,}9\text{ m}\) et son image sur le détecteur doit mesurer au moins \(11\text{ mm}\). Quelle est la distance maximale \(p_{\max}\) à laquelle l'orignal peut se trouver ?</li>
+            <li><strong>c)</strong> La longueur focale fixe de l'objectif a été choisie pour donner une image parfaitement nette d'un orignal placé au tiers de la distance calculée en <strong>b)</strong>. Quelle est cette longueur focale \(f\) ?</li>
+          </ol>
+
+          <div onclick="toggleItem(this)" class="box-zone space-y-2">
+            <p class="reveal-placeholder no-print text-xs text-slate-400 italic">Cliquer pour révéler la démarche complète du problème de synthèse...</p>
+            <div class="reveal-target handwriting text-sm space-y-2">
+              <p><strong>a)</strong> Il faut une lentille <strong>convergente</strong> pour former une <strong>image réelle</strong> capable d'impressionner le détecteur physique (une lentille divergente ne produit que des images virtuelles).</p>
+              <p><strong>b) Distance maximale \(p_{\max}\) :</strong> \(h_o = 1{,}9\text{ m} = 190\text{ cm}\), \(h_i = -11\text{ mm} = -1{,}1\text{ cm}\) (image réelle donc inversée), \(q = +4{,}0\text{ cm}\).<br>
+              \(\frac{h_i}{h_o} = -\frac{q}{p_{\max}} \Rightarrow \frac{-1{,}1}{190} = -\frac{4{,}0}{p_{\max}} \Rightarrow p_{\max} = \frac{4{,}0 \times 190}{1{,}1} = 691\text{ cm} \approx \mathbf{6{,}9\text{ m}}\).</p>
+              <p><strong>c) Longueur focale \(f\) :</strong> \(p' = \frac{6{,}91\text{ m}}{3} = 2{,}30\text{ m} = 230\text{ cm}\).<br>
+              \(\frac{1}{f} = \frac{1}{p'} + \frac{1}{q} = \frac{1}{230} + \frac{1}{4{,}0} \approx 0{,}25435\text{ cm}^{-1} \Rightarrow \mathbf{f = 3{,}9\text{ cm}}\).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 mt-10 pt-4 border-t border-slate-200 text-xs text-slate-400 flex flex-wrap justify-between gap-2">
+    <span>Physique 5<sup>e</sup> secondaire — Chapitre 4 : La formation d'images par les lentilles</span>
+    <span>Notes de cours interactives • Cliquer sur une zone pour révéler ou masquer le corrigé</span>
+  </footer>
+
+  <script>
+    let allRevealed = false;
+
+    function toggleItem(el) {
+      el.classList.toggle('revealed');
+    }
+
+    function toggleAll() {
+      allRevealed = !allRevealed;
+      const items = document.querySelectorAll('.reveal-card, .blank-zone, .box-zone, td[onclick]');
+      items.forEach(item => {
+        if (allRevealed) {
+          item.classList.add('revealed');
+        } else {
+          item.classList.remove('revealed');
+        }
+      });
+
+      const btnText = document.getElementById('toggleAllText');
+      const btnIcon = document.getElementById('toggleAllIcon');
+      const btn = document.getElementById('toggleAllBtn');
+      if (allRevealed) {
+        btnText.textContent = 'Masquer tout le corrigé';
+        btnIcon.textContent = '🙈';
+        btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        btn.classList.add('bg-slate-700', 'hover:bg-slate-800');
+      } else {
+        btnText.textContent = 'Afficher tout le corrigé';
+        btnIcon.textContent = '👁️';
+        btn.classList.remove('bg-slate-700', 'hover:bg-slate-800');
+        btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+      }
+    }
+  </script>
+</body>
+</html>
