@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lien entre les composantes, la norme et l’orientation d’un vecteur</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts : Inter & Architects Daughter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- MathJax Configuration & Script -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .handwriting {
+      font-family: 'Architects Daughter', cursive;
+    }
+
+    /* Zones de réponse interactives (utilise opacity pour que MathJax calcule bien les dimensions) */
+    .answer-zone {
+      position: relative;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .answer-zone:hover {
+      background-color: #eff6ff;
+    }
+
+    .answer-content {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      user-select: none;
+    }
+
+    .answer-zone.revealed .answer-content {
+      opacity: 1;
+      user-select: auto;
+    }
+
+    .answer-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .answer-zone.revealed .answer-placeholder {
+      opacity: 0;
+    }
+
+    /* Ligne pointillée en ligne */
+    .inline-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 110px;
+      border-bottom: 2px dashed #94a3b8;
+      padding: 0 8px;
+      margin: 0 3px;
+      vertical-align: baseline;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .inline-blank.revealed {
+      border-bottom-color: #93c5fd;
+      background-color: #f8fafc;
+    }
+
+    /* Impression PDF optimisée */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11pt;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .shadow-sm, .shadow, .shadow-md {
+        box-shadow: none !important;
+      }
+
+      .print-break-inside-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      .answer-zone:hover {
+        background-color: transparent !important;
+      }
+
+      .answer-placeholder {
+        display: none !important;
+      }
+
+      section, .card-box {
+        border-color: #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100">
+
+  <!-- Conteneur principal -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- EN-TÊTE -->
+    <header class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">Notes de cours interactives</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+          Lien entre les composantes, la norme et l’orientation d’un vecteur
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Clique sur les zones pointillées ou les encadrés pour révéler ou masquer le corrigé manuscrit.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 no-print">
+        <button id="toggleAllBtn" type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+          <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span id="toggleAllText">Afficher tout le corrigé</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SECTION 1 : DÉCOUVERTE, FORMULES ET COMPARAISON -->
+    <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 mb-6">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold text-sm">1</span>
+        <h2 class="text-xl font-bold text-slate-900">Du triangle rectangle aux formules du vecteur</h2>
+      </div>
+
+      <!-- Introduction + Schéma SVG du triangle rectangle -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center mb-6">
+        <div class="md:col-span-5 flex justify-center">
+          <svg viewBox="0 0 300 220" class="w-full max-w-xs bg-slate-50 border border-slate-200 rounded-lg p-2" role="img" aria-label="Triangle rectangle formé par un vecteur et ses composantes">
+            <!-- Grille légère -->
+            <defs>
+              <pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+              </pattern>
+              <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+              </marker>
+              <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+            </defs>
+            <rect width="300" height="220" fill="url(#smallGrid)"/>
+
+            <!-- Demi-droite horizontale de référence -->
+            <line x1="35" y1="175" x2="275" y2="175" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrowSlate)"/>
+
+            <!-- Angle droit -->
+            <rect x="218" y="161" width="14" height="14" fill="none" stroke="#64748b" stroke-width="1.5"/>
+
+            <!-- Cathète horizontale (vx) -->
+            <line x1="50" y1="175" x2="232" y2="175" stroke="#0f766e" stroke-width="3"/>
+            <text x="140" y="198" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">Composante horizontale (vₓ)</text>
+
+            <!-- Cathète verticale (vy) -->
+            <line x1="232" y1="175" x2="232" y2="50" stroke="#b45309" stroke-width="3"/>
+            <text x="242" y="115" text-anchor="start" font-size="13" font-weight="700" fill="#b45309">vᵧ</text>
+
+            <!-- Arc d'orientation -->
+            <path d="M 92 175 A 42 42 0 0 0 84.5 151.3" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+            <text x="103" y="164" font-size="14" font-weight="700" fill="#dc2626">θ</text>
+
+            <!-- Vecteur v (hypoténuse) -->
+            <line x1="50" y1="175" x2="230" y2="51" stroke="#2563eb" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
+            <text x="122" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb" transform="rotate(-34 122 96)">Norme ‖v⃗‖</text>
+
+            <!-- Point origine -->
+            <circle cx="50" cy="175" r="4" fill="#1e293b"/>
+            <text x="36" y="192" font-size="11" fill="#475569">Origine</text>
+          </svg>
+        </div>
+
+        <div class="md:col-span-7 space-y-3">
+          <p class="text-slate-700 leading-relaxed">
+            Parce qu’un vecteur \(\vec{v} = (v_x, v_y)\) forme un <strong>triangle rectangle</strong> avec ses composantes, on peut utiliser la <strong>trigonométrie</strong> et la <strong>relation de Pythagore</strong> pour passer d’une représentation à l’autre :
+          </p>
+
+          <!-- Tableau des 4 formules à compléter -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <!-- À partir des composantes -->
+            <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50/70">
+              <h3 class="text-xs font-bold uppercase tracking-wide text-slate-600 mb-2.5">À partir des composantes \((v_x, v_y)\)</h3>
+              <div class="space-y-2.5">
+                <div>
+                  <span class="text-sm font-semibold text-slate-800 block mb-1">La norme :</span>
+                  <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-md px-3 py-2 bg-white min-h-[46px] flex items-center justify-center">
+                    <span class="answer-placeholder text-xs text-slate-400">Cliquer pour révéler</span>
+                    <div class="answer-content handwriting text-blue-600 text-base text-center">
+                      \(\|\vec{v}\| = \sqrt{v_x^2 + v_y^2}\)
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <span class="text-sm font-semibold text-slate-800 block mb-1">L’orientation :</span>
+                  <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-md px-3 py-2 bg-white min-h-[54px] flex items-center justify-center">
+                    <span class="answer-placeholder text-xs text-slate-400">Cliquer pour révéler</span>
+                    <div class="answer-content handwriting text-blue-600 text-sm text-center leading-snug">
+                      \(\tan \alpha = \dfrac{|v_y|}{|v_x|}\), puis ajuster \(\theta\) selon le quadrant
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- À partir de la norme et de l'orientation -->
+            <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50/70">
+              <h3 class="text-xs font-bold uppercase tracking-wide text-slate-600 mb-2.5">À partir de \(\|\vec{v}\|\) et \(\theta\)</h3>
+              <div class="space-y-2.5">
+                <div>
+                  <span class="text-sm font-semibold text-slate-800 block mb-1">La composante horizontale :</span>
+                  <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-md px-3 py-2 bg-white min-h-[46px] flex items-center justify-center">
+                    <span class="answer-placeholder text-xs text-slate-400">Cliquer pour révéler</span>
+                    <div class="answer-content handwriting text-blue-600 text-base text-center">
+                      \(v_x = \|\vec{v}\| \cdot \cos \theta\)
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <span class="text-sm font-semibold text-slate-800 block mb-1">La composante verticale :</span>
+                  <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-md px-3 py-2 bg-white min-h-[54px] flex items-center justify-center">
+                    <span class="answer-placeholder text-xs text-slate-400">Cliquer pour révéler</span>
+                    <div class="answer-content handwriting text-blue-600 text-base text-center">
+                      \(v_y = \|\vec{v}\| \cdot \sin \theta\)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOUS-SECTION 1B : LIEN ENTRE POINT TRIGONOMÉTRIQUE ET VECTEUR -->
+      <div class="border-t border-slate-200 pt-6 mt-6">
+        <h3 class="text-lg font-bold text-slate-900 mb-3">Lien entre un point trigonométrique et un vecteur</h3>
+
+        <!-- Deux visuels SVG côte à côte -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <!-- SVG Cercle trigonométrique -->
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 flex flex-col items-center">
+            <p class="text-sm font-bold text-slate-800 mb-1">Point trigonométrique \(P(\cos n, \sin n)\)</p>
+            <p class="text-xs text-slate-500 mb-2">où \(n\) est l’angle en <strong>radians</strong></p>
+            <svg viewBox="0 0 240 200" class="w-56 h-44" role="img" aria-label="Cercle trigonométrique de rayon 1">
+              <!-- Axes -->
+              <line x1="20" y1="100" x2="220" y2="100" stroke="#94a3b8" stroke-width="1.5"/>
+              <line x1="120" y1="15" x2="120" y2="185" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="212" y="94" font-size="11" fill="#64748b">x</text>
+              <text x="126" y="25" font-size="11" fill="#64748b">y</text>
+              <!-- Cercle rayon 68 -->
+              <circle cx="120" cy="100" r="68" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <!-- Triangle dans Q1 (angle 40 deg) -->
+              <line x1="120" y1="100" x2="172" y2="100" stroke="#0f766e" stroke-width="2.5"/>
+              <line x1="172" y1="100" x2="172" y2="56" stroke="#b45309" stroke-width="2.5"/>
+              <line x1="120" y1="100" x2="172" y2="56" stroke="#2563eb" stroke-width="2.5"/>
+              <!-- Arc n -->
+              <path d="M 146 100 A 26 26 0 0 0 140 83" fill="none" stroke="#dc2626" stroke-width="2"/>
+              <text x="148" y="93" font-size="12" font-weight="700" fill="#dc2626">n</text>
+              <!-- Labels -->
+              <circle cx="172" cy="56" r="4" fill="#2563eb"/>
+              <text x="178" y="52" font-size="11" font-weight="700" fill="#1e293b">P(cos n, sin n)</text>
+              <text x="135" y="72" font-size="11" font-weight="700" fill="#2563eb">r = 1</text>
+              <text x="146" y="114" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">cos n</text>
+              <text x="177" y="82" font-size="10" font-weight="600" fill="#b45309">sin n</text>
+              <!-- Signes des quadrants -->
+              <text x="195" y="34" font-size="10" fill="#64748b">(+, +)</text>
+              <text x="26" y="34" font-size="10" fill="#64748b">(−, +)</text>
+              <text x="26" y="176" font-size="10" fill="#64748b">(−, −)</text>
+              <text x="195" y="176" font-size="10" fill="#64748b">(+, −)</text>
+            </svg>
+          </div>
+
+          <!-- SVG Vecteur libre -->
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 flex flex-col items-center">
+            <p class="text-sm font-bold text-slate-800 mb-1">Vecteur \(\vec{v} = (v_x, v_y)\)</p>
+            <p class="text-xs text-slate-500 mb-2">où \(\theta\) est l’orientation en <strong>degrés</strong></p>
+            <svg viewBox="0 0 240 200" class="w-56 h-44" role="img" aria-label="Vecteur avec ses composantes et son orientation">
+              <defs>
+                <marker id="arrowBlue2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                </marker>
+              </defs>
+              <!-- Demi-droite horizontale à partir de l'origine du vecteur -->
+              <line x1="35" y1="145" x2="215" y2="145" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- Cathètes -->
+              <line x1="60" y1="145" x2="180" y2="145" stroke="#0f766e" stroke-width="2.5"/>
+              <line x1="180" y1="145" x2="180" y2="55" stroke="#b45309" stroke-width="2.5"/>
+              <rect x="169" y="134" width="11" height="11" fill="none" stroke="#64748b" stroke-width="1.2"/>
+              <!-- Arc theta -->
+              <path d="M 94 145 A 34 34 0 0 0 87 125" fill="none" stroke="#dc2626" stroke-width="2"/>
+              <text x="98" y="137" font-size="12" font-weight="700" fill="#dc2626">θ</text>
+              <!-- Vecteur -->
+              <line x1="60" y1="145" x2="178" y2="57" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue2)"/>
+              <circle cx="60" cy="145" r="3.5" fill="#1e293b"/>
+              <!-- Labels -->
+              <text x="102" y="92" font-size="12" font-weight="700" fill="#2563eb">‖v⃗‖</text>
+              <text x="120" y="162" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">vₓ = ‖v⃗‖ cos θ</text>
+              <text x="186" y="102" font-size="11" font-weight="600" fill="#b45309">vᵧ</text>
+              <text x="45" y="162" font-size="10" fill="#475569">Origine</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Tableau comparatif interactif -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse border border-slate-200 rounded-lg overflow-hidden">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="border border-slate-200 px-3 py-2.5 text-left w-1/5">Élément</th>
+                <th class="border border-slate-200 px-3 py-2.5 text-left w-2/5">Point trigonométrique \(P(\cos n, \sin n)\)</th>
+                <th class="border border-slate-200 px-3 py-2.5 text-left w-2/5">Vecteur \(\vec{v} = (v_x, v_y)\)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="border border-slate-200 px-3 py-2.5 font-semibold text-teal-800 bg-teal-50/40">Cathète horizontale</td>
+                <td class="border border-slate-200 px-3 py-2.5">
+                  L’<strong>abscisse</strong> (\(\cos n\)) est :
+                  <ul class="list-disc pl-4 mt-1 space-y-0.5 text-xs sm:text-sm">
+                    <li><strong>négative</strong> si le point est à gauche de l’origine du plan cartésien ;</li>
+                    <li><strong>positive</strong> s’il est à droite.</li>
+                  </ul>
+                </td>
+                <td class="border border-slate-200 px-3 py-2.5">
+                  La <strong>composante horizontale</strong> (\(v_x\)) est :
+                  <ul class="list-disc pl-4 mt-1 space-y-0.5 text-xs sm:text-sm">
+                    <li><strong>négative</strong> si son extrémité est
+                      <span class="answer-zone inline-blank cursor-pointer">
+                        <span class="answer-placeholder text-[11px] text-slate-400">...</span>
+                        <span class="answer-content handwriting text-blue-600">à gauche</span>
+                      </span>
+                      de l’origine du vecteur ;
+                    </li>
+                    <li><strong>positive</strong> si elle est
+                      <span class="answer-zone inline-blank cursor-pointer">
+                        <span class="answer-placeholder text-[11px] text-slate-400">...</span>
+                        <span class="answer-content handwriting text-blue-600">à droite</span>
+                      </span>.
+                    </li>
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 px-3 py-2.5 font-semibold text-amber-800 bg-amber-50/40">Cathète verticale</td>
+                <td class="border border-slate-200 px-3 py-2.5">
+                  L’<strong>ordonnée</strong> (\(\sin n\)) est :
+                  <ul class="list-disc pl-4 mt-1 space-y-0.5 text-xs sm:text-sm">
+                    <li><strong>négative</strong> si le point est en dessous de l’origine ;</li>
+                    <li><strong>positive</strong> s’il est au-dessus.</li>
+                  </ul>
+                </td>
+                <td class="border border-slate-200 px-3 py-2.5">
+                  La <strong>composante verticale</strong> (\(v_y\)) est :
+                  <ul class="list-disc pl-4 mt-1 space-y-0.5 text-xs sm:text-sm">
+                    <li><strong>négative</strong> si son extrémité est
+                      <span class="answer-zone inline-blank cursor-pointer">
+                        <span class="answer-placeholder text-[11px] text-slate-400">...</span>
+                        <span class="answer-content handwriting text-blue-600">en dessous</span>
+                      </span>
+                      de l’origine ;
+                    </li>
+                    <li><strong>positive</strong> si elle est
+                      <span class="answer-zone inline-blank cursor-pointer">
+                        <span class="answer-placeholder text-[11px] text-slate-400">...</span>
+                        <span class="answer-content handwriting text-blue-600">au-dessus</span>
+                      </span>.
+                    </li>
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 px-3 py-2.5 font-semibold text-blue-800 bg-blue-50/40">Hypoténuse</td>
+                <td class="border border-slate-200 px-3 py-2.5">
+                  C’est le <strong>rayon</strong> du cercle : sa longueur est toujours <strong>1 unité</strong>.
+                </td>
+                <td class="border border-slate-200 px-3 py-2.5">
+                  C’est le <strong>vecteur</strong> : sa longueur est
+                  <span class="answer-zone inline-blank cursor-pointer">
+                    <span class="answer-placeholder text-[11px] text-slate-400">...</span>
+                    <span class="answer-content handwriting text-blue-600">sa norme \(\|\vec{v}\|\)</span>
+                  </span>.
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 px-3 py-2.5 font-semibold text-rose-800 bg-rose-50/40">Orientation</td>
+                <td class="border border-slate-200 px-3 py-2.5 space-y-1">
+                  <p>Mesurée autour de l’<strong>origine du plan cartésien</strong>, à partir de l’axe des \(x\) positif, en <strong>radians</strong> (+ sens antihoraire, − sens horaire).</p>
+                  <p class="text-xs text-slate-600"><strong>Angles remarquables :</strong> \(\frac{\pi}{6}, \frac{\pi}{4}, \frac{\pi}{3}, \frac{\pi}{2}, \pi\)</p>
+                </td>
+                <td class="border border-slate-200 px-3 py-2.5 space-y-1">
+                  <p>Mesurée autour de l’<strong>origine du vecteur</strong>, à partir de la demi-droite horizontale à droite, en
+                    <span class="answer-zone inline-blank cursor-pointer" style="min-width: 75px;">
+                      <span class="answer-placeholder text-[11px] text-slate-400">...</span>
+                      <span class="answer-content handwriting text-blue-600">degrés</span>
+                    </span>
+                    (+ sens antihoraire, − sens horaire).
+                  </p>
+                  <p class="text-xs text-slate-600"><strong>Angles remarquables :</strong>
+                    <span class="answer-zone inline-blank cursor-pointer" style="min-width: 150px;">
+                      <span class="answer-placeholder text-[11px] text-slate-400">Cliquer...</span>
+                      <span class="answer-content handwriting text-blue-600">\(30^\circ, 45^\circ, 60^\circ, 90^\circ, 180^\circ\)</span>
+                    </span>
+                  </p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SOUS-SECTION 1C : EXEMPLES GUIDÉS -->
+      <div class="border-t border-slate-200 pt-6 mt-6">
+        <h3 class="text-lg font-bold text-slate-900 mb-3">Exemples guidés</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Exemple A -->
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50 print-break-inside-avoid">
+            <p class="font-semibold text-slate-900 mb-2">
+              a) Soit \(\vec{u} = (-4, 3)\). Détermine sa norme et son orientation \(\theta \in [0^\circ, 360^\circ[\).
+            </p>
+            <div class="space-y-2 text-sm">
+              <p><strong>1. Norme :</strong></p>
+              <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-md p-2.5 bg-white min-h-[48px]">
+                <span class="answer-placeholder text-xs text-slate-400">Cliquer pour voir le calcul</span>
+                <div class="answer-content handwriting text-blue-600">
+                  \(\|\vec{u}\| = \sqrt{(-4)^2 + 3^2} = \sqrt{16 + 9} = \sqrt{25} = 5\)
+                </div>
+              </div>
+
+              <p><strong>2. Orientation :</strong> Comme \(u_x < 0\) et \(u_y > 0\), le vecteur pointe dans le <strong>2<sup>e</sup> quadrant</strong>.</p>
+              <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-md p-2.5 bg-white min-h-[68px]">
+                <span class="answer-placeholder text-xs text-slate-400">Cliquer pour voir le calcul</span>
+                <div class="answer-content handwriting text-blue-600 space-y-1">
+                  <div>Angle intérieur : \(\alpha = \tan^{-1}\!\left(\dfrac{3}{4}\right) \approx 36{,}87^\circ\)</div>
+                  <div>Orientation : \(\theta = 180^\circ - 36{,}87^\circ \approx \mathbf{143{,}13^\circ}\)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exemple B -->
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50 print-break-inside-avoid">
+            <p class="font-semibold text-slate-900 mb-2">
+              b) Soit un vecteur \(\vec{w}\) tel que \(\|\vec{w}\| = 10\) et \(\theta = 210^\circ\). Détermine ses composantes.
+            </p>
+            <div class="space-y-2 text-sm">
+              <p><strong>1. Composante horizontale \(w_x\) :</strong></p>
+              <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-md p-2.5 bg-white min-h-[48px]">
+                <span class="answer-placeholder text-xs text-slate-400">Cliquer pour voir le calcul</span>
+                <div class="answer-content handwriting text-blue-600">
+                  \(w_x = 10 \cdot \cos(210^\circ) = 10 \cdot \left(-\dfrac{\sqrt{3}}{2}\right) = -5\sqrt{3} \approx -8{,}66\)
+                </div>
+              </div>
+
+              <p><strong>2. Composante verticale \(w_y\) :</strong></p>
+              <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-md p-2.5 bg-white min-h-[48px]">
+                <span class="answer-placeholder text-xs text-slate-400">Cliquer pour voir le calcul</span>
+                <div class="answer-content handwriting text-blue-600">
+                  \(w_y = 10 \cdot \sin(210^\circ) = 10 \cdot \left(-\dfrac{1}{2}\right) = -5\)
+                </div>
+              </div>
+
+              <p class="pt-1"><strong>Réponse :</strong>
+                <span class="answer-zone inline-blank cursor-pointer" style="min-width: 170px;">
+                  <span class="answer-placeholder text-xs text-slate-400">...</span>
+                  <span class="answer-content handwriting text-blue-600">\(\vec{w} = (-5\sqrt{3},\; -5)\)</span>
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 : QUESTION DE RÉFLEXION -->
+    <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 mb-6 print-break-inside-avoid">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm">2</span>
+        <h2 class="text-xl font-bold text-slate-900">Question de réflexion</h2>
+      </div>
+      <p class="text-slate-700 mb-3">
+        Deux vecteurs différents, \(\vec{a} = (2, 2)\) et \(\vec{b} = (-2, -2)\), donnent exactement le même rapport \(\dfrac{v_y}{v_x} = 1\) lorsqu’on calcule \(\tan^{-1}\!\left(\dfrac{v_y}{v_x}\right)\) à la calculatrice. <strong>Ont-ils la même orientation ? Explique comment distinguer leur orientation.</strong>
+      </p>
+      <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-lg p-4 bg-slate-50/50 min-h-[82px] flex items-center">
+        <span class="answer-placeholder text-sm text-slate-400">Cliquer pour révéler la réflexion</span>
+        <div class="answer-content handwriting text-blue-600 text-base leading-relaxed">
+          Non ! Ils pointent dans des sens opposés. Pour \(\vec{a} = (2, 2)\), les deux composantes sont positives (1<sup>er</sup> quadrant), donc \(\theta = 45^\circ\). Pour \(\vec{b} = (-2, -2)\), les deux composantes sont négatives (3<sup>e</sup> quadrant), donc il faut ajouter \(180^\circ\) : \(\theta = 180^\circ + 45^\circ = 225^\circ\). Les signes des composantes indiquent toujours le bon quadrant.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 : MON EXEMPLE -->
+    <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 mb-6 print-break-inside-avoid">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 font-bold text-sm">3</span>
+        <h2 class="text-xl font-bold text-slate-900">Mon exemple</h2>
+      </div>
+      <p class="text-sm text-slate-500 mb-4">
+        Invente ton propre vecteur dans le quadrant de ton choix, trace-le dans la grille ci-dessous et calcule sa norme et son orientation (ou ses composantes).
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <!-- Espace de démarche vide -->
+        <div class="md:col-span-8 border-2 border-dashed border-slate-300 rounded-lg min-h-[180px] p-4 bg-white">
+          <span class="text-xs text-slate-400 italic">Espace pour ta démarche...</span>
+        </div>
+        <!-- Mini plan cartésien SVG vierge -->
+        <div class="md:col-span-4 border border-slate-200 rounded-lg p-2 bg-white flex items-center justify-center">
+          <svg viewBox="0 0 180 180" class="w-44 h-44" role="img" aria-label="Plan cartésien vierge pour tracer un vecteur">
+            <defs>
+              <pattern id="myGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+                <path d="M 18 0 L 0 0 0 18" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="180" height="180" fill="url(#myGrid)"/>
+            <line x1="0" y1="90" x2="180" y2="90" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="90" y1="0" x2="90" y2="180" stroke="#64748b" stroke-width="1.5"/>
+            <text x="168" y="84" font-size="10" fill="#64748b">x</text>
+            <text x="95" y="12" font-size="10" fill="#64748b">y</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTIONS 4 & 4B : GRILLE 2x2 (À RETENIR & ERREUR FATALE) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 print-break-inside-avoid">
+      <!-- 4 : À retenir -->
+      <section class="bg-amber-50 border-2 border-amber-300 rounded-xl shadow-sm p-5">
+        <h2 class="text-lg font-extrabold text-amber-900 mb-3 flex items-center gap-2">
+          <span>⭐</span> À retenir
+        </h2>
+        <ul class="space-y-2.5 text-sm text-amber-950">
+          <li>
+            <strong>Composantes à partir de la norme et de l’orientation :</strong>
+            <div class="mt-1 bg-white/80 rounded px-3 py-1.5 border border-amber-200 font-medium">
+              \(v_x = \|\vec{v}\|\cos\theta\) &nbsp; et &nbsp; \(v_y = \|\vec{v}\|\sin\theta\)
+            </div>
+          </li>
+          <li>
+            <strong>Norme à partir des composantes :</strong>
+            <div class="mt-1 bg-white/80 rounded px-3 py-1.5 border border-amber-200 font-medium">
+              \(\|\vec{v}\| = \sqrt{v_x^2 + v_y^2}\)
+            </div>
+          </li>
+          <li>
+            <strong>Orientation selon le quadrant</strong> (avec \(\alpha = \tan^{-1}\!\left(\frac{|v_y|}{|v_x|}\right)\)) :
+            <div class="grid grid-cols-2 gap-1.5 mt-1.5 text-xs">
+              <div class="bg-white/80 rounded px-2 py-1 border border-amber-200"><strong>Q1 \((+,+)\) :</strong> \(\theta = \alpha\)</div>
+              <div class="bg-white/80 rounded px-2 py-1 border border-amber-200"><strong>Q2 \((-,+)\) :</strong> \(\theta = 180^\circ - \alpha\)</div>
+              <div class="bg-white/80 rounded px-2 py-1 border border-amber-200"><strong>Q3 \((-,-)\) :</strong> \(\theta = 180^\circ + \alpha\)</div>
+              <div class="bg-white/80 rounded px-2 py-1 border border-amber-200"><strong>Q4 \((+,-)\) :</strong> \(\theta = 360^\circ - \alpha\)</div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4b : Erreur fatale -->
+      <section class="bg-red-50 border-2 border-red-300 rounded-xl shadow-sm p-5">
+        <h2 class="text-lg font-extrabold text-red-900 mb-3 flex items-center gap-2">
+          <span>🛑</span> Erreur fatale
+        </h2>
+        <div class="space-y-3 text-sm text-red-950">
+          <p>
+            <strong>Oublier le quadrant lors du calcul de l’orientation !</strong> La fonction \(\tan^{-1}\) de la calculatrice ne retourne que des angles entre \(-90^\circ\) et \(90^\circ\).
+          </p>
+          <div class="bg-white/90 border border-red-200 rounded-lg p-3 space-y-2">
+            <p class="text-xs font-semibold text-slate-600">Exemple pour \(\vec{v} = (-3, -3)\) :</p>
+            <div class="text-red-700 line-through decoration-2 font-medium">
+              \(\theta = \tan^{-1}\!\left(\dfrac{-3}{-3}\right) = \tan^{-1}(1) = 45^\circ\)
+            </div>
+            <div class="text-emerald-700 font-semibold">
+              ✓ Comme \(v_x < 0\) et \(v_y < 0\) (Q3) : \(\theta = 180^\circ + 45^\circ = 225^\circ\)
+            </div>
+          </div>
+          <p class="text-xs text-red-800">
+            <strong>Attention aussi :</strong> vérifie toujours que ta calculatrice est en mode <strong>degrés (DEG)</strong> pour les vecteurs, et non en radians (RAD) !
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- SECTION 5 : PRATIQUE (EXERCICES GRADUÉS) -->
+    <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+      <div class="flex items-center gap-2 mb-5">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold text-sm">5</span>
+        <h2 class="text-xl font-bold text-slate-900">Pratique</h2>
+      </div>
+
+      <div class="space-y-5">
+        <!-- DOUX -->
+        <div class="border border-emerald-200 rounded-xl p-4 bg-emerald-50/30 print-break-inside-avoid">
+          <h3 class="text-base font-bold text-emerald-800 mb-3 flex items-center gap-2">
+            <span>🍏</span> Doux — Application directe
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <p class="font-medium text-slate-800 mb-2">
+                1. Détermine la norme et l’orientation du vecteur \(\vec{a} = (6, 8)\).
+              </p>
+              <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-lg p-3 bg-white min-h-[76px]">
+                <span class="answer-placeholder text-xs text-slate-400">Cliquer pour révéler le corrigé</span>
+                <div class="answer-content handwriting text-blue-600 space-y-1">
+                  <div>\(\|\vec{a}\| = \sqrt{6^2 + 8^2} = \sqrt{100} = 10\)</div>
+                  <div>Q1 : \(\theta = \tan^{-1}\!\left(\dfrac{8}{6}\right) \approx \mathbf{53{,}13^\circ}\)</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="font-medium text-slate-800 mb-2">
+                2. Détermine les composantes du vecteur \(\vec{b}\) si \(\|\vec{b}\| = 12\) et \(\theta = 60^\circ\).
+              </p>
+              <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-lg p-3 bg-white min-h-[76px]">
+                <span class="answer-placeholder text-xs text-slate-400">Cliquer pour révéler le corrigé</span>
+                <div class="answer-content handwriting text-blue-600 space-y-1">
+                  <div>\(b_x = 12 \cos(60^\circ) = 6\)</div>
+                  <div>\(b_y = 12 \sin(60^\circ) = 6\sqrt{3} \approx 10{,}39\)</div>
+                  <div>\(\vec{b} = (6,\; 6\sqrt{3}) \approx \mathbf{(6;\; 10{,}39)}\)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOYEN -->
+        <div class="border border-amber-200 rounded-xl p-4 bg-amber-50/30 print-break-inside-avoid">
+          <h3 class="text-base font-bold text-amber-800 mb-3 flex items-center gap-2">
+            <span>🌮</span> Moyen — Signes négatifs et quadrants
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <p class="font-medium text-slate-800 mb-2">
+                3. Détermine la norme et l’orientation \(\theta \in [0^\circ, 360^\circ[\) du vecteur \(\vec{c} = (5, -12)\).
+              </p>
+              <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-lg p-3 bg-white min-h-[84px]">
+                <span class="answer-placeholder text-xs text-slate-400">Cliquer pour révéler le corrigé</span>
+                <div class="answer-content handwriting text-blue-600 space-y-1">
+                  <div>\(\|\vec{c}\| = \sqrt{5^2 + (-12)^2} = \sqrt{169} = 13\)</div>
+                  <div>Q4 (\(+\, , -\)) : \(\alpha = \tan^{-1}\!\left(\dfrac{12}{5}\right) \approx 67{,}38^\circ\)</div>
+                  <div>\(\theta = 360^\circ - 67{,}38^\circ \approx \mathbf{292{,}62^\circ}\)</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="font-medium text-slate-800 mb-2">
+                4. Un vecteur \(\vec{d}\) a une norme de \(8\) et une orientation de \(135^\circ\). Trouve ses composantes exactes.
+              </p>
+              <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-lg p-3 bg-white min-h-[84px]">
+                <span class="answer-placeholder text-xs text-slate-400">Cliquer pour révéler le corrigé</span>
+                <div class="answer-content handwriting text-blue-600 space-y-1">
+                  <div>\(d_x = 8 \cos(135^\circ) = 8 \cdot \left(-\dfrac{\sqrt{2}}{2}\right) = -4\sqrt{2}\)</div>
+                  <div>\(d_y = 8 \sin(135^\circ) = 8 \cdot \dfrac{\sqrt{2}}{2} = 4\sqrt{2}\)</div>
+                  <div>\(\vec{d} = \mathbf{(-4\sqrt{2},\; 4\sqrt{2})}\)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ÉPICÉ -->
+        <div class="border border-rose-200 rounded-xl p-4 bg-rose-50/30 print-break-inside-avoid">
+          <h3 class="text-base font-bold text-rose-800 mb-3 flex items-center gap-2">
+            <span>🌶️</span> Épicé — Défi et mise en situation
+          </h3>
+          <div class="text-sm space-y-2">
+            <p class="font-medium text-slate-800">
+              5. Un drone décolle d’un point \(A\) et se déplace selon un vecteur \(\vec{v}\) de norme \(25\text{ m}\). On sait que sa composante horizontale est \(v_x = -15\text{ m}\) et que le drone s’est déplacé vers le <strong>sud</strong> (vers le bas). Détermine sa composante verticale \(v_y\) ainsi que son orientation \(\theta \in [0^\circ, 360^\circ[\).
+            </p>
+            <div class="answer-zone cursor-pointer border-2 border-dashed border-slate-300 rounded-lg p-3.5 bg-white min-h-[104px]">
+              <span class="answer-placeholder text-xs text-slate-400">Cliquer pour révéler la démarche complète</span>
+              <div class="answer-content handwriting text-blue-600 space-y-1.5">
+                <div><strong>1. Composante verticale :</strong> \(25^2 = (-15)^2 + v_y^2 \implies v_y^2 = 625 - 225 = 400 \implies v_y = \pm 20\).</div>
+                <div>Comme le drone va vers le sud (\(v_y < 0\)), on obtient \(\mathbf{v_y = -20\text{ m}}\).</div>
+                <div><strong>2. Orientation :</strong> \(\vec{v} = (-15, -20)\) est dans le 3<sup>e</sup> quadrant.</div>
+                <div>\(\alpha = \tan^{-1}\!\left(\dfrac{20}{15}\right) \approx 53{,}13^\circ \implies \theta = 180^\circ + 53{,}13^\circ \approx \mathbf{233{,}13^\circ}\).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Script JavaScript pour l'interactivité -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const answerZones = document.querySelectorAll('.answer-zone');
+      const toggleAllBtn = document.getElementById('toggleAllBtn');
+      const toggleAllText = document.getElementById('toggleAllText');
+
+      function updateGlobalButton() {
+        const allRevealed = Array.from(answerZones).every(z => z.classList.contains('revealed'));
+        if (allRevealed) {
+          toggleAllText.textContent = 'Masquer tout le corrigé';
+          toggleAllBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+          toggleAllBtn.classList.add('bg-slate-700', 'hover:bg-slate-800');
+        } else {
+          toggleAllText.textContent = 'Afficher tout le corrigé';
+          toggleAllBtn.classList.remove('bg-slate-700', 'hover:bg-slate-800');
+          toggleAllBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+        }
+      }
+
+      // Clic individuel sur chaque zone de réponse
+      answerZones.forEach(zone => {
+        zone.addEventListener('click', () => {
+          zone.classList.toggle('revealed');
+          updateGlobalButton();
+        });
+      });
+
+      // Bouton global
+      toggleAllBtn.addEventListener('click', () => {
+        const allRevealed = Array.from(answerZones).every(z => z.classList.contains('revealed'));
+        answerZones.forEach(zone => {
+          if (allRevealed) {
+            zone.classList.remove('revealed');
+          } else {
+            zone.classList.add('revealed');
+          }
+        });
+        updateGlobalButton();
+      });
+    });
+  </script>
+</body>
+</html>
