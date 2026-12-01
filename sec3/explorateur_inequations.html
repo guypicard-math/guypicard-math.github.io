@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorateur d'inéquations</title>
+  <style>
+    /* =========================================================
+       VARIABLES & DESIGN SYSTEM
+       ========================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --primary-800: #1e3a8a;
+      --primary-700: #1d4ed8;
+      --primary-600: #2563eb;
+      --primary-100: #dbeafe;
+      --indigo-700: #4338ca;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --amber-700: #b45309;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --coral-600: #ea580c;
+      --coral-100: #ffedd5;
+      --red-600: #dc2626;
+      --red-100: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-math: 'Cambria Math', 'Georgia', 'Times New Roman', serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 240px);
+      color: var(--slate-800);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app-wrapper {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 16px 56px 16px;
+    }
+
+    /* =========================================================
+       EN-TÊTE
+       ========================================================= */
+    header.app-header {
+      background: linear-gradient(135deg, #1e293b 0%, var(--primary-800) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-subtitle {
+      margin: 4px 0 0 0;
+      font-size: 0.94rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    /* =========================================================
+       NAVIGATION : 2 ONGLETS
+       ========================================================= */
+    nav.tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 620px) {
+      nav.tabs-nav { grid-template-columns: 1fr; }
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      color: var(--slate-800);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary-600);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active[data-tab="tab1"] {
+      border-color: var(--primary-700);
+      background: #eff6ff;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.14);
+    }
+
+    .tab-btn.active[data-tab="tab2"] {
+      border-color: var(--indigo-700);
+      background: #eef2ff;
+      box-shadow: 0 4px 14px rgba(67, 56, 202, 0.14);
+    }
+
+    .tab-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--slate-900);
+    }
+
+    .tab-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-primary { background: var(--primary-100); color: var(--primary-800); }
+    .badge-indigo { background: var(--indigo-100); color: var(--indigo-700); }
+
+    /* =========================================================
+       PANNEAUX & SÉLECTEURS
+       ========================================================= */
+    .tab-panel {
+      display: none;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--slate-200);
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--slate-200);
+      background: var(--bg-subtle);
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary-600);
+      color: var(--primary-800);
+    }
+
+    .pill-btn.active {
+      background: var(--primary-800);
+      border-color: var(--primary-800);
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       BARRE DE PROGRESSION (SÉRIE DE 10 DÉFIS)
+       ========================================================= */
+    .series-bar {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .series-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .series-counter {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--slate-900);
+    }
+
+    .series-score {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .dots-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid var(--slate-200);
+      background: #ffffff;
+      color: var(--slate-600);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .dot-pill.current {
+      border-color: var(--primary-700);
+      background: var(--primary-100);
+      color: var(--primary-800);
+      transform: scale(1.08);
+    }
+
+    .dot-pill.indigo.current {
+      border-color: var(--indigo-700);
+      background: var(--indigo-100);
+      color: var(--indigo-700);
+    }
+
+    .dot-pill.pass {
+      border-color: var(--emerald-600);
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .dot-pill.done-fail {
+      border-color: var(--amber-600);
+      background: var(--amber-100);
+      color: var(--amber-700);
+    }
+
+    /* =========================================================
+       ÉNONCÉ, ÉTAPES & CARTES
+       ========================================================= */
+    .math-banner {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 2px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .math-banner.indigo-banner {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border-color: #c7d2fe;
+    }
+
+    .banner-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-600);
+      margin-bottom: 6px;
+    }
+
+    .math-expr {
+      font-family: var(--font-math);
+      font-size: clamp(1.5rem, 3.2vw, 2.15rem);
+      font-weight: 700;
+      color: var(--slate-900);
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .empty-box {
+      display: inline-flex;
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--primary-800);
+      border-radius: 7px;
+      background: #ffffff;
+      vertical-align: middle;
+    }
+
+    .context-story {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      margin-bottom: 16px;
+      font-size: 0.98rem;
+      color: var(--slate-900);
+    }
+
+    .context-tag {
+      display: inline-block;
+      background: var(--coral-600);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .step-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      transition: opacity 0.25s ease;
+    }
+
+    .step-card.locked {
+      opacity: 0.48;
+      pointer-events: none;
+      filter: grayscale(0.2);
+    }
+
+    .step-card.completed {
+      border-color: var(--emerald-600);
+      background: #f0fdf4;
+    }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .step-title {
+      font-weight: 800;
+      color: var(--primary-800);
+      margin: 0;
+      font-size: 1.01rem;
+    }
+
+    .step-title.indigo { color: var(--indigo-700); }
+
+    .attempt-badge {
+      background: #ffffff;
+      border: 1.5px solid var(--slate-200);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--slate-600);
+    }
+
+    .attempt-badge.warn { background: var(--amber-100); border-color: var(--amber-600); color: #92400e; }
+    .attempt-badge.danger { background: var(--red-100); border-color: var(--red-600); color: #991b1b; }
+    .attempt-badge.success { background: var(--emerald-100); border-color: var(--emerald-600); color: #065f46; }
+
+    /* =========================================================
+       CHAMPS, BOUTONS & RACCOURCIS
+       ========================================================= */
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.93rem;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+    }
+
+    .btn-primary { background: var(--primary-800); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: #172554; }
+    .btn-indigo { background: var(--indigo-700); color: #ffffff; }
+    .btn-indigo:hover:not(:disabled) { background: #3730a3; }
+    .btn-emerald { background: var(--emerald-600); color: #ffffff; }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-700); }
+    .btn-secondary { background: #ffffff; color: var(--slate-800); border: 1.5px solid var(--slate-200); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--primary-600); background: #eff6ff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .choice-btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.93rem;
+      padding: 9px 15px;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--slate-200);
+      background: #ffffff;
+      color: var(--slate-800);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary-600);
+      background: var(--primary-100);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary-800);
+      background: var(--primary-800);
+      color: #ffffff;
+    }
+
+    .choice-btn.indigo-choice.selected {
+      border-color: var(--indigo-700);
+      background: var(--indigo-700);
+      color: #ffffff;
+    }
+
+    .tri-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--slate-600);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: 700;
+      border: 2px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      color: var(--slate-900);
+      background: #ffffff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-field.wide { max-width: 310px; }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary-600);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .input-field.valid { border-color: var(--emerald-600); background: #f0fdf4; }
+    .input-field.invalid { border-color: var(--red-600); background: #fef2f2; }
+
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+    }
+
+    .control-block {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .shortcut-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .shortcut-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-right: 4px;
+    }
+
+    .key-btn {
+      font-family: var(--font-math);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      min-width: 36px;
+      border-radius: 6px;
+      border: 1.5px solid var(--slate-200);
+      background: #ffffff;
+      color: var(--slate-900);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .key-btn:hover {
+      border-color: var(--indigo-600);
+      background: var(--indigo-100);
+      color: var(--indigo-700);
+    }
+
+    .bridge-box {
+      background: #eff6ff;
+      border: 1.5px dashed #60a5fa;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      color: #1e3a8a;
+    }
+
+    /* =========================================================
+       SVG STAGE & RÉTROACTIONS
+       ========================================================= */
+    .svg-stage {
+      background: #ffffff;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin: 14px 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .svg-stage svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      border-left: 5px solid transparent;
+      display: none;
+      font-size: 0.93rem;
+    }
+
+    .feedback-box.visible { display: block; animation: fadeIn 0.2s ease; }
+    .feedback-box.success { background: var(--emerald-100); border-left-color: var(--emerald-600); color: #064e3b; }
+    .feedback-box.hint1 { background: var(--coral-100); border-left-color: var(--coral-600); color: #9a3412; }
+    .feedback-box.hint2 { background: var(--amber-100); border-left-color: var(--amber-600); color: #78350f; }
+    .feedback-box.reveal { background: var(--primary-100); border-left-color: var(--primary-800); color: var(--slate-900); }
+    .feedback-box ul { margin: 6px 0 0 0; padding-left: 20px; }
+
+    .next-action-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    /* =========================================================
+       LABORATOIRE VISUEL (ONGLET 2 - SECTION A)
+       ========================================================= */
+    .lab-card {
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);
+      border: 2px solid #c7d2fe;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .lab-header h3 {
+      margin: 0;
+      color: var(--indigo-700);
+      font-size: 1.08rem;
+    }
+
+    .lab-body.hidden { display: none; }
+
+    .lab-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .readout-box {
+      background: #ffffff;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .readout-box.indigo-accent {
+      border-color: var(--indigo-600);
+      background: #eef2ff;
+    }
+
+    .readout-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--slate-600);
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .readout-value {
+      font-family: var(--font-math);
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .readout-box.indigo-accent .readout-value { color: var(--indigo-700); }
+
+    .memo-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #f5f3ff;
+      border-left: 4px solid var(--indigo-600);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #312e81;
+      line-height: 1.55;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      max-width: 190px;
+      accent-color: var(--indigo-700);
+    }
+
+    /* =========================================================
+       ÉCRAN RÉCAPITULATIF FINAL
+       ========================================================= */
+    .summary-card {
+      text-align: center;
+      padding: 28px 20px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+      border: 2px solid var(--emerald-600);
+      border-radius: var(--radius-md);
+      margin-top: 10px;
+    }
+
+    .summary-score-big {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--emerald-700);
+      margin: 8px 0;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 2px solid var(--slate-200);
+      margin: 22px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- =========================================================
+         EN-TÊTE ÉPURÉ
+         ========================================================= -->
+    <header class="app-header">
+      <div>
+        <h1 class="header-title">Explorateur d’inéquations</h1>
+        <p class="header-subtitle">Explore sur la droite numérique, passe à la notation algébrique, puis maîtrise les intervalles.</p>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         NAVIGATION : 2 ONGLETS
+         ========================================================= -->
+    <nav class="tabs-nav" role="tablist" aria-label="Navigation principale">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab1">
+        <span class="tab-title">1. Droite numérique → Notation x ≥ a</span>
+        <span class="tab-badge badge-primary" id="tab1-nav-badge">0 / 10</span>
+      </button>
+
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab2">
+        <span class="tab-title">2. Notation d’intervalle x ∈ [a, +∞[</span>
+        <span class="tab-badge badge-indigo" id="tab2-nav-badge">0 / 10</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         ONGLET 1 : DROITE NUMÉRIQUE → NOTATION x ≥ a
+         ========================================================= -->
+    <section id="tab1" class="tab-panel active" role="tabpanel">
+      <!-- Sélecteur de palier -->
+      <div class="selector-bar" role="group" aria-label="Choix du palier">
+        <button class="pill-btn active" data-tier="1">Palier 1 — Découverte (□ → x)</button>
+        <button class="pill-btn" data-tier="2">Palier 2 — Transition vers x et négatifs</button>
+        <button class="pill-btn" data-tier="3">Palier 3 — Défis avancés &amp; contextes</button>
+      </div>
+
+      <!-- Barre de progression série de 10 -->
+      <div class="series-bar">
+        <div class="series-meta">
+          <span class="series-counter" id="t1-counter">Défi 1 / 10</span>
+          <span class="series-score" id="t1-score">Score : 0 / 10</span>
+        </div>
+        <div class="dots-row" id="t1-dots" aria-label="Progression des 10 défis"></div>
+        <button class="btn btn-secondary" id="t1-reset-series">🔄 Nouvelle série de 10</button>
+      </div>
+
+      <!-- Conteneur du défi actif -->
+      <div id="t1-active-area">
+        <!-- 1. ÉNONCÉ DU DÉFI -->
+        <div id="t1-prompt-area"></div>
+
+        <!-- 2. ÉTAPE 1 : PLACÉE JUSTE AU-DESSUS DE LA DROITE NUMÉRIQUE -->
+        <div class="step-card" id="t1-step1-card">
+          <div class="step-header">
+            <p class="step-title">Étape 1 — Teste 3 nombres qui rendent l’expression VRAIE</p>
+            <span class="attempt-badge" id="t1-s1-badge">Essai 0 / 3</span>
+          </div>
+          <div class="tri-inputs">
+            <div class="field-group">
+              <label class="field-label" for="t1-v-big">Un GRAND nombre vrai</label>
+              <input type="text" inputmode="decimal" class="input-field" id="t1-v-big" placeholder="ex. 25">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="t1-v-small">Un PETIT nombre vrai</label>
+              <input type="text" inputmode="decimal" class="input-field" id="t1-v-small" placeholder="ex. 6">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="t1-v-dec">Un nombre DÉCIMAL vrai</label>
+              <input type="text" inputmode="decimal" class="input-field" id="t1-v-dec" placeholder="ex. 7,5">
+            </div>
+            <div>
+              <button class="btn btn-primary" id="t1-s1-btn" style="width:100%;">✓ Vérifier l’étape 1</button>
+            </div>
+          </div>
+          <div class="feedback-box" id="t1-s1-fb" aria-live="polite"></div>
+        </div>
+
+        <!-- 3. DROITE NUMÉRIQUE SVG INTERACTIVE (IMMEDIATEMENT SOUS L'ÉTAPE 1) -->
+        <div class="svg-stage">
+          <svg id="t1-svg" width="720" height="142" viewBox="0 0 720 142" role="img" aria-label="Droite numérique interactive"></svg>
+        </div>
+
+        <!-- 4. ÉTAPE 2 : FRONTIÈRE (PIVOT) & ENSEMBLE-SOLUTION -->
+        <div class="step-card locked" id="t1-step2-card">
+          <div class="step-header">
+            <p class="step-title">Étape 2 — Place la frontière (pivot) et l’ensemble-solution</p>
+            <span class="attempt-badge" id="t1-s2-badge">Essai 0 / 3</span>
+          </div>
+          <div class="control-grid">
+            <div class="control-block">
+              <span class="field-label">1. Valeur du pivot</span>
+              <input type="text" inputmode="decimal" class="input-field" id="t1-pivot" placeholder="ex. 3,5">
+            </div>
+            <div class="control-block">
+              <span class="field-label">2. Type de point</span>
+              <div class="choice-group" id="t1-point-choices"></div>
+            </div>
+            <div class="control-block">
+              <span class="field-label">3. Sens de la demi-droite</span>
+              <div class="choice-group" id="t1-dir-choices"></div>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <button class="btn btn-primary" id="t1-s2-btn">✓ Vérifier l’étape 2</button>
+          </div>
+          <div class="feedback-box" id="t1-s2-fb" aria-live="polite"></div>
+        </div>
+
+        <!-- 5. ÉTAPE 3 : INÉQUATION RÉDUITE -->
+        <div class="step-card locked" id="t1-step3-card">
+          <div class="step-header">
+            <p class="step-title">Étape 3 — Écris l’inéquation réduite (ex. x ≥ 2)</p>
+            <span class="attempt-badge" id="t1-s3-badge">Essai 0 / 3</span>
+          </div>
+          <div id="t1-s3-bridge" class="bridge-box" style="display:none;"></div>
+          <div class="inline-row">
+            <input type="text" class="input-field wide" id="t1-s3-expr" placeholder="ex. x ≥ 2">
+            <button class="btn btn-primary" id="t1-s3-btn">✓ Vérifier l’étape 3</button>
+          </div>
+          <div class="shortcut-bar">
+            <span class="shortcut-label">Insérer au curseur :</span>
+            <button type="button" class="key-btn" data-t1-insert="x ">x</button>
+            <button type="button" class="key-btn" data-t1-insert="< ">&lt;</button>
+            <button type="button" class="key-btn" data-t1-insert="≤ ">≤</button>
+            <button type="button" class="key-btn" data-t1-insert="> ">&gt;</button>
+            <button type="button" class="key-btn" data-t1-insert="≥ ">≥</button>
+            <button type="button" class="key-btn" data-t1-insert="−">−</button>
+            <button type="button" class="key-btn" data-t1-insert=",">,</button>
+          </div>
+          <div class="feedback-box" id="t1-s3-fb" aria-live="polite"></div>
+          <div class="next-action-bar" id="t1-next-bar" style="display:none;">
+            <button class="btn btn-emerald" id="t1-next-btn">Défi suivant →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Écran récapitulatif Onglet 1 -->
+      <div id="t1-summary-area" style="display:none;"></div>
+    </section>
+
+    <!-- =========================================================
+         ONGLET 2 : NOTATION D'INTERVALLE x ∈ [a, +∞[
+         ========================================================= -->
+    <section id="tab2" class="tab-panel" role="tabpanel">
+      <!-- SECTION A : LABORATOIRE VISUEL INTERACTIF -->
+      <div class="lab-card">
+        <div class="lab-header">
+          <h3>🔬 Laboratoire visuel interactif</h3>
+          <button class="btn btn-secondary" id="lab-toggle-btn">Masquer le laboratoire</button>
+        </div>
+
+        <div class="lab-body" id="lab-body">
+          <div class="control-grid">
+            <div class="control-block">
+              <span class="field-label">Pivot a : <strong id="lab-pivot-label" style="color:var(--indigo-700);">2</strong></span>
+              <div class="slider-row">
+                <span style="font-size:0.8rem; font-weight:700; color:#64748b;">−8</span>
+                <input type="range" id="lab-slider" min="-8" max="8" step="0.5" value="2" aria-label="Valeur du pivot a">
+                <span style="font-size:0.8rem; font-weight:700; color:#64748b;">8</span>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <span class="field-label">Symbole d’inégalité</span>
+              <div class="choice-group" id="lab-op-group">
+                <button type="button" class="choice-btn indigo-choice" data-lab-op="<">&lt;</button>
+                <button type="button" class="choice-btn indigo-choice" data-lab-op="≤">≤</button>
+                <button type="button" class="choice-btn indigo-choice" data-lab-op=">">&gt;</button>
+                <button type="button" class="choice-btn indigo-choice selected" data-lab-op="≥">≥</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 cartes synchronisées -->
+          <div class="lab-cards-grid">
+            <div class="readout-box">
+              <div class="readout-label">1. Inéquation algébrique</div>
+              <div class="readout-value" id="lab-ineq-out">x ≥ 2</div>
+            </div>
+            <div class="readout-box indigo-accent">
+              <div class="readout-label">3. Notation d’intervalle</div>
+              <div class="readout-value" id="lab-int-out">x ∈ [2, +∞[</div>
+            </div>
+          </div>
+
+          <div class="svg-stage" style="margin-top:12px; margin-bottom:10px;">
+            <svg id="lab-svg" width="720" height="142" viewBox="0 0 720 142" role="img" aria-label="Droite numérique du laboratoire"></svg>
+          </div>
+
+          <div class="memo-box">
+            <strong>Mémo des crochets :</strong>
+            Point plein ● (inclus) → le crochet <strong>embrasse</strong> le nombre (<code>[2</code> ou <code>2]</code>) &nbsp;|&nbsp;
+            Point vide ○ (exclu) → le crochet <strong>tourne le dos</strong> au nombre (<code>]2</code> ou <code>2[</code>).<br>
+            Côté <strong>−∞</strong> ou <strong>+∞</strong> → le crochet est <strong>toujours ouvert</strong> vers l’extérieur (<code>]−∞</code> ou <code>+∞[</code>).
+          </div>
+        </div>
+      </div>
+
+      <hr class="section-divider">
+
+      <!-- SECTION B : SÉRIE DE 10 DÉFIS ALÉATOIRES -->
+      <div class="series-bar">
+        <div class="series-meta">
+          <span class="series-counter" id="t2-counter">Défi 1 / 10</span>
+          <span class="series-score" id="t2-score">Score : 0 / 10</span>
+        </div>
+        <div class="dots-row" id="t2-dots" aria-label="Progression des 10 défis d'intervalles"></div>
+        <button class="btn btn-secondary" id="t2-reset-series">🔄 Nouvelle série de 10 défis</button>
+      </div>
+
+      <div id="t2-active-area">
+        <div id="t2-prompt-area"></div>
+
+        <div class="svg-stage" id="t2-svg-stage">
+          <svg id="t2-svg" width="720" height="142" viewBox="0 0 720 142" role="img" aria-label="Droite numérique du défi d'intervalle"></svg>
+        </div>
+
+        <div class="step-card" id="t2-card">
+          <div class="step-header">
+            <p class="step-title indigo" id="t2-task-title">Ta réponse</p>
+            <span class="attempt-badge" id="t2-badge">Essai 0 / 3</span>
+          </div>
+
+          <!-- Contrôles pour Défis 7-8 (Intervalle -> Inéquation + Droite) -->
+          <div id="t2-line-controls" style="display:none; margin-bottom:14px;">
+            <div class="control-grid">
+              <div class="control-block">
+                <span class="field-label">1. Type de point sur le pivot</span>
+                <div class="choice-group" id="t2-point-choices"></div>
+              </div>
+              <div class="control-block">
+                <span class="field-label">2. Direction sur la droite</span>
+                <div class="choice-group" id="t2-dir-choices"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="t2-ineq-wrap" style="display:none; margin-bottom:12px;">
+            <label class="field-label" for="t2-ineq-input" style="display:block; margin-bottom:6px;">Inéquation correspondante (ex. x ≤ 3)</label>
+            <input type="text" class="input-field wide" id="t2-ineq-input" placeholder="ex. x ≤ 3">
+          </div>
+
+          <div id="t2-int-wrap" style="margin-bottom:12px;">
+            <label class="field-label" for="t2-int-input" style="display:block; margin-bottom:6px;">Notation d’intervalle (ex. x ∈ [2, +∞[)</label>
+            <input type="text" class="input-field wide" id="t2-int-input" placeholder="ex. x ∈ [2, +∞[">
+          </div>
+
+          <!-- Barre de raccourcis au curseur -->
+          <div class="shortcut-bar" id="t2-shortcuts">
+            <span class="shortcut-label">Insérer au curseur :</span>
+            <button type="button" class="key-btn" data-t2-insert="x ∈ ">x ∈ </button>
+            <button type="button" class="key-btn" data-t2-insert="[">[</button>
+            <button type="button" class="key-btn" data-t2-insert="]">]</button>
+            <button type="button" class="key-btn" data-t2-insert=", ">, </button>
+            <button type="button" class="key-btn" data-t2-insert="-∞">−∞</button>
+            <button type="button" class="key-btn" data-t2-insert="+∞">+∞</button>
+            <button type="button" class="key-btn" data-t2-insert="< ">&lt;</button>
+            <button type="button" class="key-btn" data-t2-insert="≤ ">≤</button>
+            <button type="button" class="key-btn" data-t2-insert="> ">&gt;</button>
+            <button type="button" class="key-btn" data-t2-insert="≥ ">≥</button>
+          </div>
+
+          <div style="margin-top:14px;">
+            <button class="btn btn-indigo" id="t2-check-btn">✓ Vérifier ma réponse</button>
+          </div>
+
+          <div class="feedback-box" id="t2-fb" aria-live="polite"></div>
+
+          <div class="next-action-bar" id="t2-next-bar" style="display:none;">
+            <button class="btn btn-emerald" id="t2-next-btn">Défi suivant →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Écran récapitulatif Onglet 2 -->
+      <div id="t2-summary-area" style="display:none;"></div>
+    </section>
+  </div>
+
+  <script>
+    /* =====================================================================
+       UTILITAIRES MATHÉMATIQUES ET FORMATAGE
+       ===================================================================== */
+    const EPS = 1e-9;
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function parseNum(raw) {
+      if (typeof raw !== 'string') return NaN;
+      const cleaned = raw.trim().replace(/\s+/g, '').replace(',', '.').replace(/−/g, '-');
+      if (!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(cleaned)) return NaN;
+      return parseFloat(cleaned);
+    }
+
+    function fmtNum(val) {
+      const rounded = Math.round(val * 10000) / 10000;
+      const str = Object.is(rounded, -0) ? '0' : String(rounded);
+      return str.replace('.', ',').replace('-', '−');
+    }
+
+    function isDecimalVal(val) {
+      return Number.isFinite(val) && Math.abs(val - Math.round(val)) > EPS;
+    }
+
+    function approxEqual(a, b, tol = 1e-5) {
+      return Math.abs(a - b) <= tol;
+    }
+
+    function evalLinearIneq(x, ineq) {
+      const lhs = ineq.coeff * x + ineq.constant;
+      switch (ineq.op) {
+        case '<': return lhs < ineq.rhs - EPS;
+        case '>': return lhs > ineq.rhs + EPS;
+        case '≤': return lhs <= ineq.rhs + EPS;
+        case '≥': return lhs >= ineq.rhs - EPS;
+        default: return false;
+      }
+    }
+
+    function solveLinearIneq(ineq) {
+      const pivot = Math.round(((ineq.rhs - ineq.constant) / ineq.coeff) * 10000) / 10000;
+      const isClosed = (ineq.op === '≤' || ineq.op === '≥');
+      let dir;
+      if (ineq.coeff > 0) {
+        dir = (ineq.op === '<' || ineq.op === '≤') ? 'left' : 'right';
+      } else {
+        dir = (ineq.op === '<' || ineq.op === '≤') ? 'right' : 'left';
+      }
+      const reducedOp = dir === 'right' ? (isClosed ? '≥' : '>') : (isClosed ? '≤' : '<');
+      return { pivot, pointType: isClosed ? 'closed' : 'open', dir, reducedOp };
+    }
+
+    function formatCanonicalIneq(sol) {
+      return `x ${sol.reducedOp} ${fmtNum(sol.pivot)}`;
+    }
+
+    function formatCanonicalInterval(sol) {
+      const pStr = fmtNum(sol.pivot);
+      const sep = isDecimalVal(sol.pivot) ? ' ; ' : ', ';
+      if (sol.dir === 'right') {
+        const leftBr = sol.pointType === 'closed' ? '[' : ']';
+        return `x ∈ ${leftBr}${pStr}${sep}+∞[`;
+      } else {
+        const rightBr = sol.pointType === 'closed' ? ']' : '[';
+        return `x ∈ ]−∞${sep}${pStr}${rightBr}`;
+      }
+    }
+
+    /**
+     * Valide une inéquation réduite (x >= 2, x ≥ 2, 2 <= x, virgule ou point).
+     */
+    function validateReducedInequality(raw, expectedSol) {
+      if (!raw || !raw.trim()) return { ok: false, reason: 'empty' };
+      const s = raw.trim()
+        .replace(/\s+/g, '')
+        .replace(/,/g, '.')
+        .replace(/−/g, '-')
+        .replace(/<=/g, '≤')
+        .replace(/>=/g, '≥')
+        .toLowerCase();
+
+      let m = s.match(/^x(<|>|≤|≥)([+-]?(?:\d+(?:\.\d+)?|\.\d+))$/);
+      if (m) {
+        const op = m[1];
+        const val = parseFloat(m[2]);
+        if (!approxEqual(val, expectedSol.pivot)) return { ok: false, reason: 'pivot' };
+        if (op !== expectedSol.reducedOp) return { ok: false, reason: 'op' };
+        return { ok: true };
+      }
+
+      m = s.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(<|>|≤|≥)x$/);
+      if (m) {
+        const val = parseFloat(m[1]);
+        const flip = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' };
+        const op = flip[m[2]];
+        if (!approxEqual(val, expectedSol.pivot)) return { ok: false, reason: 'pivot' };
+        if (op !== expectedSol.reducedOp) return { ok: false, reason: 'op' };
+        return { ok: true };
+      }
+
+      return { ok: false, reason: 'format' };
+    }
+
+    /**
+     * Valide une notation d'intervalle avec gestion souple des séparateurs
+     * (, ou ;), des décimaux à virgule (ex. 2,5, +∞ ou 2,5 ; +∞) et diagnostic précis.
+     */
+    function validateIntervalInput(raw, expectedSol) {
+      if (!raw || !raw.trim()) return { ok: false, reason: 'empty' };
+      if (/[()]/.test(raw)) return { ok: false, reason: 'parens' };
+
+      let s = raw.trim()
+        .replace(/\s+/g, '')
+        .replace(/−/g, '-')
+        .replace(/infini/gi, '∞')
+        .replace(/inf/gi, '∞');
+
+      s = s.replace(/^x(?:∈|e)/i, '');
+
+      const outer = s.match(/^([\[\]])(.+)([\[\]])$/);
+      if (!outer) return { ok: false, reason: 'format' };
+
+      const leftBr = outer[1];
+      const inner = outer[2];
+      const rightBr = outer[3];
+
+      // Séparation intelligente des deux bornes (gère ; ou , y compris 2,5, +∞ et -∞, 2,5)
+      let leftRaw = '', rightRaw = '';
+      if (inner.includes(';')) {
+        const parts = inner.split(';');
+        if (parts.length !== 2) return { ok: false, reason: 'format' };
+        [leftRaw, rightRaw] = parts;
+      } else {
+        // Cas avec virgule : repérer la virgule séparatrice autour de ±∞
+        let mSplit = inner.match(/^([+-]?∞),(.+)$/);
+        if (mSplit) {
+          leftRaw = mSplit[1];
+          rightRaw = mSplit[2];
+        } else {
+          mSplit = inner.match(/^(.+),([+-]?∞)$/);
+          if (mSplit) {
+            leftRaw = mSplit[1];
+            rightRaw = mSplit[2];
+          } else {
+            const parts = inner.split(',');
+            if (parts.length === 2) {
+              [leftRaw, rightRaw] = parts;
+            } else {
+              return { ok: false, reason: 'format' };
+            }
+          }
+        }
+      }
+
+      const isNegInf = v => /^-∞$/.test(v);
+      const isPosInf = v => /^\+?∞$/.test(v);
+
+      if (expectedSol.dir === 'right') {
+        if (isPosInf(leftRaw) && !isPosInf(rightRaw)) return { ok: false, reason: 'reversed' };
+        if (isNegInf(leftRaw)) return { ok: false, reason: 'wrong_dir' };
+        const val = parseNum(leftRaw);
+        if (Number.isNaN(val) || !approxEqual(val, expectedSol.pivot)) return { ok: false, reason: 'pivot' };
+        if (!isPosInf(rightRaw)) return { ok: false, reason: 'missing_pos_inf' };
+        if (rightBr !== '[') return { ok: false, reason: 'closed_inf' };
+        const expectedLeftBr = expectedSol.pointType === 'closed' ? '[' : ']';
+        if (leftBr !== expectedLeftBr) return { ok: false, reason: 'pivot_bracket' };
+        return { ok: true };
+      } else {
+        if (isNegInf(rightRaw) && !isNegInf(leftRaw)) return { ok: false, reason: 'reversed' };
+        if (isPosInf(rightRaw)) return { ok: false, reason: 'wrong_dir' };
+        if (!isNegInf(leftRaw)) return { ok: false, reason: 'missing_neg_inf' };
+        const val = parseNum(rightRaw);
+        if (Number.isNaN(val) || !approxEqual(val, expectedSol.pivot)) return { ok: false, reason: 'pivot' };
+        if (leftBr !== ']') return { ok: false, reason: 'closed_inf' };
+        const expectedRightBr = expectedSol.pointType === 'closed' ? ']' : '[';
+        if (rightBr !== expectedRightBr) return { ok: false, reason: 'pivot_bracket' };
+        return { ok: true };
+      }
+    }
+
+    function insertAtCursor(inputEl, text) {
+      if (!inputEl) return;
+      const start = inputEl.selectionStart ?? inputEl.value.length;
+      const end = inputEl.selectionEnd ?? inputEl.value.length;
+      inputEl.value = inputEl.value.slice(0, start) + text + inputEl.value.slice(end);
+      const pos = start + text.length;
+      inputEl.focus();
+      inputEl.setSelectionRange(pos, pos);
+      inputEl.dispatchEvent(new Event('input'));
+    }
+
+    function updateBadge(id, attempts, solved) {
+      const el = document.getElementById(id);
+      el.className = 'attempt-badge';
+      if (solved) {
+        el.textContent = `Réussi ! (${attempts} / 3)`;
+        el.classList.add('success');
+      } else if (attempts >= 3) {
+        el.textContent = `Essai 3 / 3 (Corrigé)`;
+        el.classList.add('danger');
+      } else {
+        el.textContent = `Essai ${attempts} / 3`;
+        if (attempts === 2) el.classList.add('warn');
+      }
+    }
+
+    function showFeedback(id, type, html) {
+      const el = document.getElementById(id);
+      el.className = `feedback-box visible ${type}`;
+      el.innerHTML = html;
+    }
+
+    function hideFeedback(id) {
+      const el = document.getElementById(id);
+      el.className = 'feedback-box';
+      el.innerHTML = '';
+    }
+
+    function buildBinaryChoices(containerId, options, onSelect, extraClass = '') {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      shuffle(options).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `choice-btn ${extraClass}`.trim();
+        btn.textContent = opt.label;
+        btn.dataset.val = opt.val;
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          onSelect(opt.val);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    /* =====================================================================
+       NAVIGATION ONGLETS
+       ========================================================= */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* =====================================================================
+       MOTEUR SVG : DROITE NUMÉRIQUE INTERACTIVE
+       ===================================================================== */
+    function renderNumberLineSVG(svgId, opts) {
+      const svg = document.getElementById(svgId);
+      const W = 720, H = 142;
+      const padL = 58, padR = 58;
+      const lineY = 82;
+
+      const [minVal, maxVal] = opts.windowRange || [-10, 10];
+      const toX = v => padL + ((v - minVal) / (maxVal - minVal)) * (W - padL - padR);
+      const range = maxVal - minVal;
+      const niceSteps = [1, 2, 5, 10, 20];
+      const step = niceSteps.find(s => s >= range / 12) || Math.ceil(range / 12);
+      const firstTick = Math.ceil(minVal / step) * step;
+
+      let out = '';
+
+      if (opts.showInfinity) {
+        out += `<text x="20" y="${lineY + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#4338ca">−∞</text>`;
+        out += `<text x="${W - 20}" y="${lineY + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#4338ca">+∞</text>`;
+      }
+
+      // Axe principal
+      out += `<line x1="${padL - 18}" y1="${lineY}" x2="${W - padR + 18}" y2="${lineY}" stroke="#475569" stroke-width="2.5"/>`;
+      out += `<polygon points="${padL - 24},${lineY} ${padL - 12},${lineY - 6} ${padL - 12},${lineY + 6}" fill="#475569"/>`;
+      out += `<polygon points="${W - padR + 24},${lineY} ${W - padR + 12},${lineY - 6} ${W - padR + 12},${lineY + 6}" fill="#475569"/>`;
+
+      // Demi-graduations si pivot en .5 et échelle fine
+      if (opts.showHalfTicks && step === 1) {
+        for (let t = Math.floor(minVal) + 0.5; t <= maxVal; t += 1) {
+          const x = toX(t);
+          if (x < padL || x > W - padR) continue;
+          out += `<line x1="${x}" y1="${lineY - 4}" x2="${x}" y2="${lineY + 4}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        }
+      }
+
+      // Graduations principales
+      for (let t = firstTick; t <= maxVal + EPS; t += step) {
+        const x = toX(t);
+        if (x < padL - 4 || x > W - padR + 4) continue;
+        const isZero = Math.abs(t) < EPS;
+        out += `<line x1="${x}" y1="${lineY - (isZero ? 10 : 6)}" x2="${x}" y2="${lineY + (isZero ? 10 : 6)}" stroke="${isZero ? '#1e3a8a' : '#94a3b8'}" stroke-width="${isZero ? 2.4 : 1.5}"/>`;
+        out += `<text x="${x}" y="${lineY + 26}" text-anchor="middle" font-size="12" font-weight="${isZero ? '800' : '600'}" fill="${isZero ? '#1e3a8a' : '#64748b'}">${fmtNum(t)}</text>`;
+      }
+
+      // Demi-droite colorée (aperçu ou solution)
+      const rayColor = opts.rayColor || '#059669';
+      if (Number.isFinite(opts.pivot) && opts.dir) {
+        const clampedPx = Math.max(padL - 10, Math.min(W - padR + 10, toX(opts.pivot)));
+        if (opts.dir === 'right') {
+          out += `<line x1="${clampedPx}" y1="${lineY}" x2="${W - padR + 14}" y2="${lineY}" stroke="${rayColor}" stroke-width="6.5" stroke-linecap="round"/>`;
+          out += `<polygon points="${W - padR + 24},${lineY} ${W - padR + 10},${lineY - 8} ${W - padR + 10},${lineY + 8}" fill="${rayColor}"/>`;
+        } else if (opts.dir === 'left') {
+          out += `<line x1="${padL - 14}" y1="${lineY}" x2="${clampedPx}" y2="${lineY}" stroke="${rayColor}" stroke-width="6.5" stroke-linecap="round"/>`;
+          out += `<polygon points="${padL - 24},${lineY} ${padL - 10},${lineY - 8} ${padL - 10},${lineY + 8}" fill="${rayColor}"/>`;
+        }
+      }
+
+      // Points testés à l'Étape 1 (verts pour vrais, rouges barrés pour faux, flèche de bord si hors fenêtre)
+      if (opts.testPoints && opts.testPoints.length > 0) {
+        opts.testPoints.forEach((pt, idx) => {
+          const color = pt.isTrue ? '#059669' : '#dc2626';
+          const yOff = (idx === 0) ? -22 : (idx === 1 ? -40 : -58);
+
+          if (pt.val < minVal) {
+            out += `<text x="${padL + 4}" y="${lineY + yOff}" text-anchor="start" font-size="11.5" font-weight="800" fill="${color}">← ${fmtNum(pt.val)} ${pt.isTrue ? '✓' : '✕'}</text>`;
+          } else if (pt.val > maxVal) {
+            out += `<text x="${W - padR - 4}" y="${lineY + yOff}" text-anchor="end" font-size="11.5" font-weight="800" fill="${color}">${fmtNum(pt.val)} ${pt.isTrue ? '✓' : '✕'} →</text>`;
+          } else {
+            const x = toX(pt.val);
+            out += `<line x1="${x}" y1="${lineY - 6}" x2="${x}" y2="${lineY + yOff + 6}" stroke="${color}" stroke-width="1.2" stroke-dasharray="2,2"/>`;
+            if (pt.isTrue) {
+              out += `<circle cx="${x}" cy="${lineY}" r="5.5" fill="${color}" stroke="#ffffff" stroke-width="1.5"/>`;
+            } else {
+              out += `<circle cx="${x}" cy="${lineY}" r="6" fill="#fee2e2" stroke="${color}" stroke-width="2"/>`;
+              out += `<line x1="${x - 3.5}" y1="${lineY - 3.5}" x2="${x + 3.5}" y2="${lineY + 3.5}" stroke="${color}" stroke-width="2"/>`;
+              out += `<line x1="${x + 3.5}" y1="${lineY - 3.5}" x2="${x - 3.5}" y2="${lineY + 3.5}" stroke="${color}" stroke-width="2"/>`;
+            }
+            out += `<text x="${x}" y="${lineY + yOff}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${color}">${fmtNum(pt.val)}</text>`;
+          }
+        });
+      }
+
+      // Point au pivot
+      if (Number.isFinite(opts.pivot)) {
+        const px = toX(opts.pivot);
+        if (px >= padL - 12 && px <= W - padR + 12) {
+          const isClosed = opts.pointType === 'closed';
+          out += `<circle cx="${px}" cy="${lineY}" r="8.5" fill="${isClosed ? rayColor : '#ffffff'}" stroke="${rayColor}" stroke-width="3.2"/>`;
+          if (opts.showPivotLabel !== false) {
+            out += `<text x="${px}" y="${lineY - 18}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${rayColor}">${fmtNum(opts.pivot)}</text>`;
+          }
+        }
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function makeAsymmetricWindow(pivot) {
+      // Fenêtre asymétrique de ~14 unités autour du pivot pour ne pas le placer au centre exact
+      const leftSpan = randInt(5, 9);
+      const rightSpan = 14 - leftSpan;
+      return [Math.floor(pivot - leftSpan), Math.ceil(pivot + rightSpan)];
+    }
+
+    /* =====================================================================
+       ONGLET 1 : GÉNÉRATEURS DE SÉRIES DE 10 DÉFIS (3 PALIERS)
+       ===================================================================== */
+    function generatePalier1Item(structIdx) {
+      const op = pick(['<', '>', '≤', '≥']);
+      const a = randInt(2, 9);
+      const pivot = randInt(-3, 9);
+      let rhs, ineq;
+
+      switch (structIdx) {
+        case 0: // □ + a > b
+          rhs = pivot + a;
+          ineq = { coeff: 1, constant: a, op: '>', rhs, html: `BOX + ${a} > ${fmtNum(rhs)}` };
+          break;
+        case 1: // □ + a < b
+          rhs = pivot + a;
+          ineq = { coeff: 1, constant: a, op: '<', rhs, html: `BOX + ${a} < ${fmtNum(rhs)}` };
+          break;
+        case 2: // □ - a > b
+          rhs = pivot - a;
+          ineq = { coeff: 1, constant: -a, op: '>', rhs, html: `BOX − ${a} > ${fmtNum(rhs)}` };
+          break;
+        case 3: // □ - a < b
+          rhs = pivot - a;
+          ineq = { coeff: 1, constant: -a, op: '<', rhs, html: `BOX − ${a} < ${fmtNum(rhs)}` };
+          break;
+        case 4: // a + □ ≥ b
+          rhs = pivot + a;
+          ineq = { coeff: 1, constant: a, op: '≥', rhs, html: `${a} + BOX ≥ ${fmtNum(rhs)}` };
+          break;
+        case 5: // □ - a ≤ b
+          rhs = pivot - a;
+          ineq = { coeff: 1, constant: -a, op: '≤', rhs, html: `BOX − ${a} ≤ ${fmtNum(rhs)}` };
+          break;
+        case 6: // □ + a ≤ b
+          rhs = pivot + a;
+          ineq = { coeff: 1, constant: a, op: '≤', rhs, html: `BOX + ${a} ≤ ${fmtNum(rhs)}` };
+          break;
+        default: // a + □ < b ou ≥
+          rhs = pivot + a;
+          ineq = { coeff: 1, constant: a, op, rhs, html: `${a} + BOX ${op} ${fmtNum(rhs)}` };
+      }
+      const sol = solveLinearIneq(ineq);
+      return { ineq, sol, story: '', windowRange: makeAsymmetricWindow(sol.pivot) };
+    }
+
+    function generatePalier2Item(structIdx) {
+      const op = pick(['<', '>', '≤', '≥']);
+      let ineq;
+
+      switch (structIdx) {
+        case 0: { // x + a ≤ b (pivot négatif)
+          const pivot = randInt(-7, -1), a = randInt(3, 10), rhs = pivot + a;
+          ineq = { coeff: 1, constant: a, op: '≤', rhs, html: `x + ${a} ≤ ${fmtNum(rhs)}` };
+          break;
+        }
+        case 1: { // -a + x > b
+          const pivot = randInt(-3, 8), a = randInt(2, 9), rhs = pivot - a;
+          ineq = { coeff: 1, constant: -a, op: '>', rhs, html: `−${a} + x > ${fmtNum(rhs)}` };
+          break;
+        }
+        case 2: { // a - x < b (inversion !)
+          const pivot = randInt(-3, 7), a = randInt(4, 12), rhs = a - pivot;
+          ineq = { coeff: -1, constant: a, op: '<', rhs, html: `${a} − x < ${fmtNum(rhs)}` };
+          break;
+        }
+        case 3: { // a - x ≥ b (inversion !)
+          const pivot = randInt(-4, 6), a = randInt(3, 11), rhs = a - pivot;
+          ineq = { coeff: -1, constant: a, op: '≥', rhs, html: `${a} − x ≥ ${fmtNum(rhs)}` };
+          break;
+        }
+        case 4: { // x - a ≥ -b
+          const pivot = randInt(-5, 5), a = randInt(2, 8), rhs = pivot - a;
+          ineq = { coeff: 1, constant: -a, op: '≥', rhs, html: `x − ${a} ≥ ${fmtNum(rhs)}` };
+          break;
+        }
+        case 5: { // k·x > b
+          const k = pick([2, 3, 4]), pivot = randInt(-4, 6), rhs = k * pivot;
+          ineq = { coeff: k, constant: 0, op: '>', rhs, html: `${k}x > ${fmtNum(rhs)}` };
+          break;
+        }
+        case 6: { // k·x ≤ b
+          const k = pick([2, 3, 5]), pivot = randInt(-4, 6), rhs = k * pivot;
+          ineq = { coeff: k, constant: 0, op: '≤', rhs, html: `${k}x ≤ ${fmtNum(rhs)}` };
+          break;
+        }
+        default: { // 2x + a > b avec pivot en .5
+          const pivot = randInt(-3, 5) + 0.5;
+          const a = randInt(2, 7);
+          const rhs = 2 * pivot + a;
+          ineq = { coeff: 2, constant: a, op, rhs, html: `2x + ${a} ${op} ${fmtNum(rhs)}` };
+        }
+      }
+      const sol = solveLinearIneq(ineq);
+      return { ineq, sol, story: '', windowRange: makeAsymmetricWindow(sol.pivot) };
+    }
+
+    function generatePalier3Item(structIdx) {
+      const op = pick(['<', '>', '≤', '≥']);
+      let ineq, story = '';
+
+      switch (structIdx) {
+        case 0: { // a·x + b ≥ c
+          const a = pick([2, 3, 4]), pivot = randInt(-3, 6) + (a === 2 ? pick([0, 0.5]) : 0), b = randInt(2, 9);
+          const rhs = a * pivot + b;
+          ineq = { coeff: a, constant: b, op: '≥', rhs, html: `${a}x + ${b} ≥ ${fmtNum(rhs)}` };
+          break;
+        }
+        case 1: { // a·x - b < c
+          const a = pick([2, 3]), pivot = randInt(-3, 6) + (a === 2 ? 0.5 : 0), b = randInt(2, 8);
+          const rhs = a * pivot - b;
+          ineq = { coeff: a, constant: -b, op: '<', rhs, html: `${a}x − ${b} < ${fmtNum(rhs)}` };
+          break;
+        }
+        case 2: { // c - a·x ≥ b (inversion)
+          const a = pick([2, 3]), pivot = randInt(-3, 6), c = randInt(8, 18), rhs = c - a * pivot;
+          ineq = { coeff: -a, constant: c, op: '≥', rhs, html: `${c} − ${a}x ≥ ${fmtNum(rhs)}` };
+          break;
+        }
+        case 3: { // -a·x + b > c (inversion)
+          const a = pick([2, 3]), pivot = randInt(-4, 5), b = randInt(3, 10), rhs = -a * pivot + b;
+          ineq = { coeff: -a, constant: b, op: '>', rhs, html: `−${a}x + ${b} > ${fmtNum(rhs)}` };
+          break;
+        }
+        case 4: { // x/2 + a ≤ b
+          const pivot = randInt(-4, 6) * 2, a = randInt(2, 8), rhs = pivot / 2 + a;
+          ineq = { coeff: 0.5, constant: a, op: '≤', rhs, html: `x/2 + ${a} ≤ ${fmtNum(rhs)}` };
+          break;
+        }
+        case 5: { // Contexte 1 : Budget d'achat
+          const fixe = pick([20, 25, 30]), unit = pick([4, 5, 6]), pivot = randInt(3, 9), budget = fixe + unit * pivot;
+          ineq = { coeff: unit, constant: fixe, op: '≤', rhs: budget };
+          story = `<span class="context-tag">Contexte — Budget d'achat</span><br>Tu achètes une carte de membre à <strong>${fixe} $</strong> et des billets à <strong>${unit} $</strong> chacun (<strong>x</strong> billets). Ton budget maximal est de <strong>${budget} $</strong> : <strong>${unit}x + ${fixe} ≤ ${budget}</strong>.`;
+          break;
+        }
+        case 6: { // Contexte 2 : Autonomie de batterie
+          const init = pick([80, 90, 100]), conso = pick([8, 10, 12]), pivot = randInt(3, 7), seuil = init - conso * pivot;
+          ineq = { coeff: -conso, constant: init, op: '≥', rhs: seuil };
+          story = `<span class="context-tag">Contexte — Batterie</span><br>Ta tablette est chargée à <strong>${init} %</strong> et perd <strong>${conso} %</strong> par heure (<strong>x</strong> heures). On veut garder <strong>au moins ${seuil} %</strong> de batterie : <strong>${init} − ${conso}x ≥ ${seuil}</strong>.`;
+          break;
+        }
+        case 7: { // Contexte 3 : Remplissage de réservoir
+          const base = pick([10, 15, 20]), debit = pick([4, 5, 6]), pivot = randInt(3, 8), cap = base + debit * pivot;
+          ineq = { coeff: debit, constant: base, op: '<', rhs: cap };
+          story = `<span class="context-tag">Contexte — Réservoir</span><br>Un réservoir contient <strong>${base} L</strong> et on verse <strong>${debit} L</strong> par minute (<strong>x</strong> minutes). Le volume doit rester <strong>strictement inférieur à ${cap} L</strong> : <strong>${base} + ${debit}x < ${cap}</strong>.`;
+          break;
+        }
+        case 8: { // Contexte 4 : Température
+          const init = pick([14, 16, 18]), chute = pick([2, 3]), pivot = randInt(3, 7), seuil = init - chute * pivot;
+          ineq = { coeff: -chute, constant: init, op: '>', rhs: seuil };
+          story = `<span class="context-tag">Contexte — Température</span><br>Il fait <strong>${init} °C</strong> et la température baisse de <strong>${chute} °C</strong> par heure (<strong>x</strong> heures). Quand reste-t-elle <strong>au-dessus de ${seuil} °C</strong> ? <strong>${init} − ${chute}x > ${seuil}</strong>.`;
+          break;
+        }
+        case 9: { // Contexte 5 : Note minimale à un test
+          const pts = pick([3, 4]), bonus = pick([6, 8, 10]), pivot = randInt(4, 9), cible = pts * pivot + bonus;
+          ineq = { coeff: pts, constant: bonus, op: '≥', rhs: cible };
+          story = `<span class="context-tag">Contexte — Note minimale</span><br>Un test donne <strong>${bonus} points</strong> de départ plus <strong>${pts} points</strong> par bonne réponse (<strong>x</strong>). Pour obtenir <strong>au moins ${cible} points</strong> : <strong>${pts}x + ${bonus} ≥ ${cible}</strong>.`;
+          break;
+        }
+        default: { // Contexte 6 : Périmètre / clôture
+          const larg = pick([4, 5, 6]), pivot = randInt(4, 10), maxP = 2 * pivot + 2 * larg;
+          ineq = { coeff: 2, constant: 2 * larg, op: '≤', rhs: maxP };
+          story = `<span class="context-tag">Contexte — Clôture</span><br>Un jardin rectangulaire a une largeur de <strong>${larg} m</strong> et une longueur de <strong>x m</strong>. On dispose d'au plus <strong>${maxP} m</strong> de clôture : <strong>2x + ${2 * larg} ≤ ${maxP}</strong>.`;
+        }
+      }
+      const sol = solveLinearIneq(ineq);
+      return { ineq, sol, story, windowRange: makeAsymmetricWindow(sol.pivot) };
+    }
+
+    function buildSeriesTab1(tier) {
+      const count = tier === 3 ? 11 : 8;
+      const indices = [];
+      let prev = -1;
+      for (let i = 0; i < 10; i++) {
+        let idx;
+        do {
+          idx = randInt(0, count - 1);
+        } while (idx === prev);
+        prev = idx;
+        indices.push(idx);
+      }
+      return indices.map(idx => {
+        if (tier === 1) return generatePalier1Item(idx);
+        if (tier === 2) return generatePalier2Item(idx);
+        return generatePalier3Item(idx);
+      });
+    }
+
+    const t1 = {
+      tier: 1,
+      series: [],
+      index: 0,
+      results: [], // 'pass' | 'done-fail' | null
+      s1: { attempts: 0, done: false, testPoints: [] },
+      s2: { attempts: 0, done: false, pointType: null, dir: null },
+      s3: { attempts: 0, done: false },
+      failedAnyStep: false
+    };
+
+    function startTab1Series() {
+      t1.series = buildSeriesTab1(t1.tier);
+      t1.index = 0;
+      t1.results = Array(10).fill(null);
+      document.getElementById('t1-active-area').style.display = 'block';
+      document.getElementById('t1-summary-area').style.display = 'none';
+      loadTab1Challenge();
+    }
+
+    function renderTab1SeriesBar() {
+      const passed = t1.results.filter(r => r === 'pass').length;
+      document.getElementById('t1-counter').textContent = `Défi ${Math.min(t1.index + 1, 10)} / 10`;
+      document.getElementById('t1-score').textContent = `Score : ${passed} / 10`;
+      document.getElementById('tab1-nav-badge').textContent = `${passed} / 10`;
+
+      const dotsEl = document.getElementById('t1-dots');
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const d = document.createElement('span');
+        d.className = 'dot-pill';
+        if (t1.results[i] === 'pass') d.classList.add('pass');
+        else if (t1.results[i] === 'done-fail') d.classList.add('done-fail');
+        else if (i === t1.index) d.classList.add('current');
+        d.textContent = i + 1;
+        dotsEl.appendChild(d);
+      }
+    }
+
+    function loadTab1Challenge() {
+      const item = t1.series[t1.index];
+      t1.s1 = { attempts: 0, done: false, testPoints: [] };
+      t1.s2 = { attempts: 0, done: false, pointType: null, dir: null };
+      t1.s3 = { attempts: 0, done: false };
+      t1.failedAnyStep = false;
+
+      renderTab1SeriesBar();
+
+      // Énoncé
+      const promptArea = document.getElementById('t1-prompt-area');
+      if (item.story) {
+        promptArea.innerHTML = `<div class="context-story"><div class="banner-kicker">Défi ${t1.index + 1} / 10</div>${item.story}</div>`;
+      } else {
+        const box = '<span class="empty-box" aria-label="boîte vide"></span>';
+        promptArea.innerHTML = `<div class="math-banner"><div class="banner-kicker">Défi ${t1.index + 1} / 10</div><div class="math-expr">${item.ineq.html.replace(/BOX/g, box)}</div></div>`;
+      }
+
+      // Réinitialiser champs et états
+      ['t1-v-big', 't1-v-small', 't1-v-dec', 't1-pivot', 't1-s3-expr'].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = '';
+        el.className = id === 't1-s3-expr' ? 'input-field wide' : 'input-field';
+        el.disabled = false;
+      });
+      document.getElementById('t1-s1-btn').disabled = false;
+      document.getElementById('t1-s2-btn').disabled = false;
+      document.getElementById('t1-s3-btn').disabled = false;
+      document.getElementById('t1-next-bar').style.display = 'none';
+
+      document.getElementById('t1-step1-card').className = 'step-card';
+      document.getElementById('t1-step2-card').className = 'step-card locked';
+      document.getElementById('t1-step3-card').className = 'step-card locked';
+
+      updateBadge('t1-s1-badge', 0, false);
+      updateBadge('t1-s2-badge', 0, false);
+      updateBadge('t1-s3-badge', 0, false);
+      hideFeedback('t1-s1-fb');
+      hideFeedback('t1-s2-fb');
+      hideFeedback('t1-s3-fb');
+
+      buildBinaryChoices('t1-point-choices', [
+        { val: 'open', label: '○ Point vide' },
+        { val: 'closed', label: '● Point plein' }
+      ], val => { t1.s2.pointType = val; updateTab1SVG(); });
+
+      buildBinaryChoices('t1-dir-choices', [
+        { val: 'left', label: '← Vers la gauche' },
+        { val: 'right', label: 'Vers la droite →' }
+      ], val => { t1.s2.dir = val; updateTab1SVG(); });
+
+      const bridge = document.getElementById('t1-s3-bridge');
+      if (t1.tier === 1) {
+        bridge.innerHTML = `En remplaçant <strong>□</strong> par <strong>x</strong>, comment résumer tous les nombres représentés sur la droite ?`;
+        bridge.style.display = 'block';
+      } else {
+        bridge.style.display = 'none';
+      }
+
+      updateTab1SVG();
+    }
+
+    function updateTab1SVG() {
+      const item = t1.series[t1.index];
+      const step2Open = !document.getElementById('t1-step2-card').classList.contains('locked');
+      const userPivot = step2Open ? parseNum(document.getElementById('t1-pivot').value) : NaN;
+      const pivotToDraw = t1.s2.done ? item.sol.pivot : (Number.isNaN(userPivot) ? undefined : userPivot);
+      const ptToDraw = t1.s2.done ? item.sol.pointType : (t1.s2.pointType || 'open');
+      const dirToDraw = t1.s2.done ? item.sol.dir : t1.s2.dir;
+
+      renderNumberLineSVG('t1-svg', {
+        windowRange: item.windowRange,
+        showHalfTicks: isDecimalVal(item.sol.pivot),
+        testPoints: t1.s1.testPoints,
+        pivot: pivotToDraw,
+        pointType: ptToDraw,
+        dir: dirToDraw,
+        rayColor: t1.s2.done ? '#059669' : '#2563eb'
+      });
+    }
+
+    document.getElementById('t1-pivot').addEventListener('input', updateTab1SVG);
+
+    // Étape 1 : Validation GRAND / PETIT / DÉCIMAL + affichage immédiat sur SVG
+    document.getElementById('t1-s1-btn').addEventListener('click', () => {
+      if (t1.s1.done || t1.s1.attempts >= 3) return;
+      const item = t1.series[t1.index];
+      t1.s1.attempts++;
+
+      const bigEl = document.getElementById('t1-v-big');
+      const smallEl = document.getElementById('t1-v-small');
+      const decEl = document.getElementById('t1-v-dec');
+
+      const vBig = parseNum(bigEl.value);
+      const vSmall = parseNum(smallEl.value);
+      const vDec = parseNum(decEl.value);
+
+      const issues = [];
+      const plotted = [];
+
+      [
+        { el: bigEl, val: vBig, name: 'GRAND' },
+        { el: smallEl, val: vSmall, name: 'PETIT' },
+        { el: decEl, val: vDec, name: 'DÉCIMAL' }
+      ].forEach(entry => {
+        entry.el.classList.remove('valid', 'invalid');
+        if (Number.isNaN(entry.val)) {
+          entry.el.classList.add('invalid');
+          issues.push(`Le nombre <strong>${entry.name}</strong> est vide ou invalide.`);
+        } else {
+          const ok = evalLinearIneq(entry.val, item.ineq);
+          plotted.push({ val: entry.val, isTrue: ok });
+          if (!ok) {
+            entry.el.classList.add('invalid');
+            issues.push(`<strong>${fmtNum(entry.val)}</strong> (${entry.name}) rend l’expression FAUSSE.`);
+          } else {
+            entry.el.classList.add('valid');
+          }
+        }
+      });
+
+      if (!Number.isNaN(vBig) && !Number.isNaN(vSmall) && vBig <= vSmall) {
+        bigEl.classList.add('invalid');
+        smallEl.classList.add('invalid');
+        issues.push('Le <strong>GRAND</strong> nombre doit être strictement supérieur au <strong>PETIT</strong> nombre.');
+      }
+
+      if (!Number.isNaN(vDec) && !isDecimalVal(vDec)) {
+        decEl.classList.add('invalid');
+        issues.push('Le nombre <strong>DÉCIMAL</strong> doit comporter une partie décimale non nulle (ex. 4,5).');
+      }
+
+      // Afficher immédiatement les nombres saisis sur la droite juste en dessous
+      t1.s1.testPoints = plotted;
+      updateTab1SVG();
+
+      if (issues.length === 0) {
+        t1.s1.done = true;
+        updateBadge('t1-s1-badge', t1.s1.attempts, true);
+        document.getElementById('t1-step1-card').classList.add('completed');
+        document.getElementById('t1-s1-btn').disabled = true;
+        showFeedback('t1-s1-fb', 'success', '<strong>Bravo !</strong> Tes 3 nombres vrais sont placés en vert sur la droite juste en dessous. Passe à l’étape 2 !');
+        document.getElementById('t1-step2-card').classList.remove('locked');
+      } else {
+        updateBadge('t1-s1-badge', t1.s1.attempts, false);
+        if (t1.s1.attempts === 1) {
+          showFeedback('t1-s1-fb', 'hint1', `<strong>Indice 1 :</strong> Regarde tes points sur la droite ci-dessous (verts = vrais, rouges = faux) :<ul>${issues.map(x => `<li>${x}</li>`).join('')}</ul>`);
+        } else if (t1.s1.attempts === 2) {
+          showFeedback('t1-s1-fb', 'hint2', `<strong>Indice 2 :</strong> Teste mentalement un très grand nombre positif (ex. 50) puis un nombre très négatif (ex. −50) pour voir de quel côté l’expression est vraie, puis choisis tes 3 nombres de ce côté.`);
+        } else {
+          t1.s1.done = true;
+          t1.failedAnyStep = true;
+          const p = item.sol.pivot;
+          const ex = item.sol.dir === 'right'
+            ? [Math.ceil(p + 5), Math.ceil(p + 1), p + 1.5]
+            : [Math.floor(p - 1), Math.floor(p - 5), p - 1.5];
+          t1.s1.testPoints = ex.map(v => ({ val: v, isTrue: true }));
+          document.getElementById('t1-s1-btn').disabled = true;
+          showFeedback('t1-s1-fb', 'reveal', `<strong>Exemples de nombres vrais :</strong> GRAND = <strong>${fmtNum(ex[0])}</strong>, PETIT = <strong>${fmtNum(ex[1])}</strong>, DÉCIMAL = <strong>${fmtNum(ex[2])}</strong>. Ils sont affichés sur la droite. Passe à l’étape 2 !`);
+          document.getElementById('t1-step2-card').classList.remove('locked');
+          updateTab1SVG();
+        }
+      }
+    });
+
+    // Étape 2 : Validation Pivot + Point + Direction
+    document.getElementById('t1-s2-btn').addEventListener('click', () => {
+      if (t1.s2.done || t1.s2.attempts >= 3) return;
+      const item = t1.series[t1.index];
+      t1.s2.attempts++;
+
+      const issues = [];
+      const pivotEl = document.getElementById('t1-pivot');
+      const uPivot = parseNum(pivotEl.value);
+      const pOk = !Number.isNaN(uPivot) && approxEqual(uPivot, item.sol.pivot);
+      pivotEl.classList.remove('valid', 'invalid');
+      pivotEl.classList.add(pOk ? 'valid' : 'invalid');
+
+      if (!pOk) issues.push('La valeur du pivot (frontière) n’est pas exacte.');
+      if (t1.s2.pointType !== item.sol.pointType) issues.push('Le type de point (vide ○ ou plein ●) ne correspond pas au symbole.');
+      if (t1.s2.dir !== item.sol.dir) issues.push('Le sens de la demi-droite ne correspond pas aux points verts.');
+
+      if (issues.length === 0) {
+        t1.s2.done = true;
+        updateBadge('t1-s2-badge', t1.s2.attempts, true);
+        document.getElementById('t1-step2-card').classList.add('completed');
+        document.getElementById('t1-s2-btn').disabled = true;
+        showFeedback('t1-s2-fb', 'success', '<strong>Excellent !</strong> Ta droite numérique est exacte. Passe à l’étape 3 !');
+        document.getElementById('t1-step3-card').classList.remove('locked');
+      } else {
+        updateBadge('t1-s2-badge', t1.s2.attempts, false);
+        if (t1.s2.attempts === 1) {
+          showFeedback('t1-s2-fb', 'hint1', `<strong>Indice 1 :</strong> Vérifie ces éléments :<ul>${issues.map(x => `<li>${x}</li>`).join('')}</ul>`);
+        } else if (t1.s2.attempts === 2) {
+          const negHint = item.ineq.coeff < 0 ? ' Attention : un signe négatif devant x inverse le sens de la flèche !' : '';
+          showFeedback('t1-s2-fb', 'hint2', `<strong>Indice 2 :</strong> Le pivot est la valeur qui rend les deux côtés <strong>égaux</strong>. Un symbole avec barre (≤ ou ≥) demande un point plein ●.${negHint}`);
+        } else {
+          t1.s2.done = true;
+          t1.failedAnyStep = true;
+          document.getElementById('t1-s2-btn').disabled = true;
+          showFeedback('t1-s2-fb', 'reveal', `<strong>Corrigé :</strong> Pivot = <strong>${fmtNum(item.sol.pivot)}</strong>, <strong>${item.sol.pointType === 'closed' ? 'point plein ●' : 'point vide ○'}</strong>, direction <strong>${item.sol.dir === 'right' ? 'vers la droite →' : '← vers la gauche'}</strong>. Passe à l’étape 3 !`);
+          document.getElementById('t1-step3-card').classList.remove('locked');
+        }
+      }
+      updateTab1SVG();
+    });
+
+    // Étape 3 : Validation Inéquation réduite
+    document.getElementById('t1-s3-btn').addEventListener('click', () => {
+      if (t1.s3.done || t1.s3.attempts >= 3) return;
+      const item = t1.series[t1.index];
+      t1.s3.attempts++;
+
+      const exprEl = document.getElementById('t1-s3-expr');
+      const res = validateReducedInequality(exprEl.value, item.sol);
+      exprEl.classList.remove('valid', 'invalid');
+      exprEl.classList.add(res.ok ? 'valid' : 'invalid');
+
+      if (res.ok) {
+        t1.s3.done = true;
+        updateBadge('t1-s3-badge', t1.s3.attempts, true);
+        document.getElementById('t1-step3-card').classList.add('completed');
+        document.getElementById('t1-s3-btn').disabled = true;
+        t1.results[t1.index] = t1.failedAnyStep ? 'done-fail' : 'pass';
+        renderTab1SeriesBar();
+        showFeedback('t1-s3-fb', 'success', `<strong>Parfait !</strong> L’inéquation réduite est bien <strong>${formatCanonicalIneq(item.sol)}</strong>.`);
+        showTab1NextBtn();
+      } else {
+        updateBadge('t1-s3-badge', t1.s3.attempts, false);
+        if (t1.s3.attempts === 1) {
+          let msg = 'Vérifie la forme de ton écriture (ex. <strong>x ≥ 2</strong>).';
+          if (res.reason === 'op') msg = 'La valeur du pivot est bonne, mais le symbole d’inégalité ne correspond pas à la droite.';
+          if (res.reason === 'pivot') msg = 'Le symbole est bon, mais vérifie la valeur du pivot.';
+          showFeedback('t1-s3-fb', 'hint1', `<strong>Indice 1 :</strong> ${msg}`);
+        } else if (t1.s3.attempts === 2) {
+          showFeedback('t1-s3-fb', 'hint2', `<strong>Indice 2 :</strong> Flèche vers la ${item.sol.dir === 'right' ? 'droite → > ou ≥' : 'gauche → < ou ≤'}. Comme le point est ${item.sol.pointType === 'closed' ? 'plein ●, ajoute la barre d’égalité' : 'vide ○, garde une inégalité stricte'}.`);
+        } else {
+          t1.s3.done = true;
+          t1.results[t1.index] = 'done-fail';
+          document.getElementById('t1-s3-btn').disabled = true;
+          renderTab1SeriesBar();
+          showFeedback('t1-s3-fb', 'reveal', `<strong>Réponse attendue :</strong> <strong>${formatCanonicalIneq(item.sol)}</strong>.`);
+          showTab1NextBtn();
+        }
+      }
+    });
+
+    function showTab1NextBtn() {
+      const bar = document.getElementById('t1-next-bar');
+      const btn = document.getElementById('t1-next-btn');
+      btn.textContent = t1.index === 9 ? 'Voir mon bilan →' : 'Défi suivant →';
+      bar.style.display = 'flex';
+    }
+
+    document.getElementById('t1-next-btn').addEventListener('click', () => {
+      if (t1.index < 9) {
+        t1.index++;
+        loadTab1Challenge();
+      } else {
+        const passed = t1.results.filter(r => r === 'pass').length;
+        document.getElementById('t1-active-area').style.display = 'none';
+        const sum = document.getElementById('t1-summary-area');
+        sum.innerHTML = `
+          <div class="summary-card">
+            <h2 style="margin:0; color:var(--primary-800);">Série de 10 défis terminée !</h2>
+            <div class="summary-score-big">${passed} / 10</div>
+            <p style="color:var(--slate-600); margin-bottom:18px;">Tu peux relancer une nouvelle série de 10 défis aléatoires ou passer au palier suivant.</p>
+            <button class="btn btn-primary" id="t1-restart-from-sum">🔄 Lancer une nouvelle série de 10 défis</button>
+          </div>
+        `;
+        sum.style.display = 'block';
+        document.getElementById('t1-restart-from-sum').addEventListener('click', startTab1Series);
+      }
+    });
+
+    document.getElementById('t1-reset-series').addEventListener('click', startTab1Series);
+
+    document.querySelectorAll('#tab1 .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#tab1 .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        t1.tier = parseInt(btn.dataset.tier, 10);
+        startTab1Series();
+      });
+    });
+
+    document.querySelectorAll('.key-btn[data-t1-insert]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        insertAtCursor(document.getElementById('t1-s3-expr'), btn.dataset.t1Insert);
+      });
+    });
+
+    /* =====================================================================
+       ONGLET 2 — SECTION A : LABORATOIRE VISUEL INTERACTIF
+       ===================================================================== */
+    const lab = { pivot: 2, op: '≥' };
+
+    function renderLab() {
+      const isClosed = (lab.op === '≤' || lab.op === '≥');
+      const dir = (lab.op === '>' || lab.op === '≥') ? 'right' : 'left';
+      const sol = { pivot: lab.pivot, pointType: isClosed ? 'closed' : 'open', dir, reducedOp: lab.op };
+
+      document.getElementById('lab-pivot-label').textContent = fmtNum(lab.pivot);
+      document.getElementById('lab-ineq-out').textContent = formatCanonicalIneq(sol);
+      document.getElementById('lab-int-out').textContent = formatCanonicalInterval(sol);
+
+      renderNumberLineSVG('lab-svg', {
+        windowRange: [-10, 10],
+        showHalfTicks: true,
+        showInfinity: true,
+        pivot: lab.pivot,
+        pointType: sol.pointType,
+        dir: sol.dir,
+        rayColor: '#4f46e5'
+      });
+    }
+
+    document.getElementById('lab-slider').addEventListener('input', e => {
+      lab.pivot = parseFloat(e.target.value);
+      renderLab();
+    });
+
+    document.querySelectorAll('#lab-op-group .choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#lab-op-group .choice-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        lab.op = btn.dataset.labOp;
+        renderLab();
+      });
+    });
+
+    document.getElementById('lab-toggle-btn').addEventListener('click', () => {
+      const body = document.getElementById('lab-body');
+      const isHidden = body.classList.toggle('hidden');
+      document.getElementById('lab-toggle-btn').textContent = isHidden ? 'Afficher le laboratoire' : 'Masquer le laboratoire';
+    });
+
+    /* =====================================================================
+       ONGLET 2 — SECTION B : SÉRIE DE 10 DÉFIS ALÉATOIRES (4 TYPES)
+       ===================================================================== */
+    function pickRandomPivotHalf() {
+      // Entiers et demi-entiers (.5) entre -7 et 7
+      const val = randInt(-14, 14) / 2;
+      return val;
+    }
+
+    function buildSeriesTab2() {
+      const series = [];
+      for (let i = 0; i < 10; i++) {
+        const op = pick(['<', '>', '≤', '≥']);
+        let type, ineq, sol;
+
+        if (i < 3) {
+          // Défis 1 à 3 : Inéquation -> Intervalle
+          type = 'ineq_to_int';
+          const pivot = pickRandomPivotHalf();
+          ineq = { coeff: 1, constant: 0, op, rhs: pivot };
+          sol = solveLinearIneq(ineq);
+        } else if (i < 6) {
+          // Défis 4 à 6 : Droite numérique -> Intervalle
+          type = 'line_to_int';
+          const pivot = pickRandomPivotHalf();
+          ineq = { coeff: 1, constant: 0, op, rhs: pivot };
+          sol = solveLinearIneq(ineq);
+        } else if (i < 8) {
+          // Défis 7 à 8 : Intervalle -> Inéquation + Droite
+          type = 'int_to_ineq_line';
+          const pivot = pickRandomPivotHalf();
+          ineq = { coeff: 1, constant: 0, op, rhs: pivot };
+          sol = solveLinearIneq(ineq);
+        } else {
+          // Défis 9 à 10 : Inéquation à résoudre -> Intervalle
+          type = 'solve_to_int';
+          const sub = randInt(1, 4);
+          if (sub === 1) {
+            const a = randInt(2, 8), pivot = randInt(-6, 6), rhs = pivot + a;
+            ineq = { coeff: 1, constant: a, op, rhs, html: `x + ${a} ${op} ${fmtNum(rhs)}` };
+          } else if (sub === 2) {
+            const a = pick([2, 3]), b = randInt(1, 7), pivot = randInt(-4, 5), rhs = a * pivot - b;
+            ineq = { coeff: a, constant: -b, op, rhs, html: `${a}x − ${b} ${op} ${fmtNum(rhs)}` };
+          } else if (sub === 3) {
+            const d = randInt(6, 14), pivot = randInt(-2, 7), rhs = d - pivot;
+            ineq = { coeff: -1, constant: d, op, rhs, html: `${d} − x ${op} ${fmtNum(rhs)}` };
+          } else {
+            const a = pick([2, 3]), b = randInt(1, 6), pivot = randInt(-3, 5), rhs = a * pivot + b;
+            ineq = { coeff: a, constant: b, op, rhs, html: `${a}x + ${b} ${op} ${fmtNum(rhs)}` };
+          }
+          sol = solveLinearIneq(ineq);
+        }
+        series.push({ type, ineq, sol, windowRange: makeAsymmetricWindow(sol.pivot) });
+      }
+      return series;
+    }
+
+    const t2 = {
+      series: [],
+      index: 0,
+      results: [],
+      attempts: 0,
+      solved: false,
+      userPoint: null,
+      userDir: null,
+      lastFocused: null
+    };
+
+    ['t2-int-input', 't2-ineq-input'].forEach(id => {
+      document.getElementById(id).addEventListener('focus', e => { t2.lastFocused = e.target; });
+    });
+
+    document.querySelectorAll('#t2-shortcuts .key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = t2.series[t2.index];
+        const fallback = item.type === 'int_to_ineq_line'
+          ? document.getElementById('t2-ineq-input')
+          : document.getElementById('t2-int-input');
+        const target = (t2.lastFocused && t2.lastFocused.offsetParent !== null) ? t2.lastFocused : fallback;
+        insertAtCursor(target, btn.dataset.t2Insert);
+      });
+    });
+
+    function startTab2Series() {
+      t2.series = buildSeriesTab2();
+      t2.index = 0;
+      t2.results = Array(10).fill(null);
+      document.getElementById('t2-active-area').style.display = 'block';
+      document.getElementById('t2-summary-area').style.display = 'none';
+      loadTab2Challenge();
+    }
+
+    function renderTab2SeriesBar() {
+      const passed = t2.results.filter(r => r === 'pass').length;
+      document.getElementById('t2-counter').textContent = `Défi ${Math.min(t2.index + 1, 10)} / 10`;
+      document.getElementById('t2-score').textContent = `Score : ${passed} / 10`;
+      document.getElementById('tab2-nav-badge').textContent = `${passed} / 10`;
+
+      const dotsEl = document.getElementById('t2-dots');
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const d = document.createElement('span');
+        d.className = 'dot-pill indigo';
+        if (t2.results[i] === 'pass') d.classList.add('pass');
+        else if (t2.results[i] === 'done-fail') d.classList.add('done-fail');
+        else if (i === t2.index) d.classList.add('current');
+        d.textContent = i + 1;
+        dotsEl.appendChild(d);
+      }
+    }
+
+    function loadTab2Challenge() {
+      const item = t2.series[t2.index];
+      t2.attempts = 0;
+      t2.solved = false;
+      t2.userPoint = null;
+      t2.userDir = null;
+
+      renderTab2SeriesBar();
+
+      const promptArea = document.getElementById('t2-prompt-area');
+      const svgStage = document.getElementById('t2-svg-stage');
+      const lineControls = document.getElementById('t2-line-controls');
+      const ineqWrap = document.getElementById('t2-ineq-wrap');
+      const intWrap = document.getElementById('t2-int-wrap');
+      const taskTitle = document.getElementById('t2-task-title');
+
+      if (item.type === 'ineq_to_int') {
+        promptArea.innerHTML = `<div class="math-banner indigo-banner"><div class="banner-kicker">Défi ${t2.index + 1} / 10 — Inéquation → Intervalle</div><div class="math-expr">${formatCanonicalIneq(item.sol)}</div></div>`;
+        svgStage.style.display = 'none';
+        lineControls.style.display = 'none';
+        ineqWrap.style.display = 'none';
+        intWrap.style.display = 'block';
+        taskTitle.textContent = 'Écris cet ensemble-solution en notation d’intervalle';
+      } else if (item.type === 'line_to_int') {
+        promptArea.innerHTML = `<div class="math-banner indigo-banner"><div class="banner-kicker">Défi ${t2.index + 1} / 10 — Droite numérique → Intervalle</div><div style="font-weight:700; color:var(--slate-700);">Observe la droite numérique ci-dessous et écris l’intervalle correspondant.</div></div>`;
+        svgStage.style.display = 'block';
+        lineControls.style.display = 'none';
+        ineqWrap.style.display = 'none';
+        intWrap.style.display = 'block';
+        taskTitle.textContent = 'Lis la droite numérique et écris la notation d’intervalle';
+      } else if (item.type === 'int_to_ineq_line') {
+        promptArea.innerHTML = `<div class="math-banner indigo-banner"><div class="banner-kicker">Défi ${t2.index + 1} / 10 — Intervalle → Inéquation et droite</div><div class="math-expr">${formatCanonicalInterval(item.sol)}</div></div>`;
+        svgStage.style.display = 'block';
+        lineControls.style.display = 'block';
+        ineqWrap.style.display = 'block';
+        intWrap.style.display = 'none';
+        taskTitle.textContent = 'Règle la droite numérique (point + direction) et écris l’inéquation';
+      } else {
+        promptArea.innerHTML = `<div class="math-banner indigo-banner"><div class="banner-kicker">Défi ${t2.index + 1} / 10 — Résoudre → Intervalle</div><div class="math-expr">${item.ineq.html}</div></div>`;
+        svgStage.style.display = 'none';
+        lineControls.style.display = 'none';
+        ineqWrap.style.display = 'none';
+        intWrap.style.display = 'block';
+        taskTitle.textContent = 'Résous l’inéquation puis écris l’ensemble-solution en notation d’intervalle';
+      }
+
+      ['t2-ineq-input', 't2-int-input'].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = '';
+        el.className = 'input-field wide';
+      });
+      document.getElementById('t2-check-btn').disabled = false;
+      document.getElementById('t2-next-bar').style.display = 'none';
+      updateBadge('t2-badge', 0, false);
+      hideFeedback('t2-fb');
+
+      buildBinaryChoices('t2-point-choices', [
+        { val: 'open', label: '○ Point vide' },
+        { val: 'closed', label: '● Point plein' }
+      ], val => { t2.userPoint = val; updateTab2SVG(); }, 'indigo-choice');
+
+      buildBinaryChoices('t2-dir-choices', [
+        { val: 'left', label: '← Vers −∞' },
+        { val: 'right', label: 'Vers +∞ →' }
+      ], val => { t2.userDir = val; updateTab2SVG(); }, 'indigo-choice');
+
+      updateTab2SVG();
+    }
+
+    function updateTab2SVG() {
+      const item = t2.series[t2.index];
+      const showSolution = (item.type === 'line_to_int') || t2.solved || t2.attempts >= 3;
+
+      if (showSolution) {
+        document.getElementById('t2-svg-stage').style.display = 'block';
+        renderNumberLineSVG('t2-svg', {
+          windowRange: item.windowRange,
+          showHalfTicks: isDecimalVal(item.sol.pivot),
+          showInfinity: true,
+          pivot: item.sol.pivot,
+          pointType: item.sol.pointType,
+          dir: item.sol.dir,
+          rayColor: '#4f46e5'
+        });
+      } else if (item.type === 'int_to_ineq_line') {
+        renderNumberLineSVG('t2-svg', {
+          windowRange: item.windowRange,
+          showHalfTicks: isDecimalVal(item.sol.pivot),
+          showInfinity: true,
+          pivot: item.sol.pivot,
+          pointType: t2.userPoint || 'open',
+          dir: t2.userDir,
+          rayColor: '#4f46e5'
+        });
+      }
+    }
+
+    document.getElementById('t2-check-btn').addEventListener('click', () => {
+      if (t2.solved || t2.attempts >= 3) return;
+      const item = t2.series[t2.index];
+      t2.attempts++;
+
+      const issues = [];
+
+      if (item.type === 'int_to_ineq_line') {
+        if (t2.userPoint !== item.sol.pointType) issues.push('Le type de point (vide ○ ou plein ●) ne correspond pas au crochet de l’intervalle.');
+        if (t2.userDir !== item.sol.dir) issues.push('La direction sur la droite numérique ne correspond pas à l’infini de l’intervalle.');
+        const ineqEl = document.getElementById('t2-ineq-input');
+        const res = validateReducedInequality(ineqEl.value, item.sol);
+        ineqEl.classList.remove('valid', 'invalid');
+        ineqEl.classList.add(res.ok ? 'valid' : 'invalid');
+        if (!res.ok) issues.push('L’inéquation saisie ne correspond pas à l’intervalle donné.');
+      } else {
+        const intEl = document.getElementById('t2-int-input');
+        const res = validateIntervalInput(intEl.value, item.sol);
+        intEl.classList.remove('valid', 'invalid');
+        intEl.classList.add(res.ok ? 'valid' : 'invalid');
+        if (!res.ok) {
+          const diagMap = {
+            empty: 'Le champ de réponse est vide.',
+            parens: 'Utilise des crochets <strong>[</strong> et <strong>]</strong> plutôt que des parenthèses.',
+            format: 'Format d’intervalle non reconnu (ex. <strong>x ∈ [2, +∞[</strong>).',
+            reversed: 'Attention à l’ordre des bornes : on écrit toujours de la plus petite à la plus grande (gauche vers droite).',
+            wrong_dir: 'Vérifie le signe de l’infini : <strong>−∞</strong> va à gauche, <strong>+∞</strong> va à droite.',
+            pivot: 'La valeur du pivot dans l’intervalle n’est pas exacte.',
+            missing_pos_inf: 'La borne supérieure attendue est <strong>+∞</strong>.',
+            missing_neg_inf: 'La borne inférieure attendue est <strong>−∞</strong>.',
+            closed_inf: 'Du côté de <strong>−∞</strong> ou <strong>+∞</strong>, le crochet doit toujours être <strong>ouvert</strong> vers l’extérieur.',
+            pivot_bracket: 'Le crochet sur le nombre est mal orienté : fermé (embrasse le nombre) pour ●, ouvert (tourne le dos) pour ○.'
+          };
+          issues.push(diagMap[res.reason] || 'Vérifie ta notation d’intervalle.');
+        }
+      }
+
+      if (issues.length === 0) {
+        t2.solved = true;
+        t2.results[t2.index] = 'pass';
+        updateBadge('t2-badge', t2.attempts, true);
+        document.getElementById('t2-check-btn').disabled = true;
+        renderTab2SeriesBar();
+        updateTab2SVG();
+        showFeedback('t2-fb', 'success', `<strong>Bravo !</strong> <strong>${formatCanonicalIneq(item.sol)}</strong> ↔ <strong>${formatCanonicalInterval(item.sol)}</strong>.`);
+        showTab2NextBtn();
+      } else {
+        updateBadge('t2-badge', t2.attempts, false);
+        if (t2.attempts === 1) {
+          showFeedback('t2-fb', 'hint1', `<strong>Indice 1 :</strong><ul>${issues.map(x => `<li>${x}</li>`).join('')}</ul>`);
+        } else if (t2.attempts === 2) {
+          const dirMsg = item.sol.dir === 'right'
+            ? 'Les solutions vont vers la droite (+∞) : le pivot est à gauche et +∞ est à droite avec un crochet ouvert <strong>[</strong>.'
+            : 'Les solutions vont vers la gauche (−∞) : −∞ est à gauche avec un crochet ouvert <strong>]</strong> et le pivot est à droite.';
+          showFeedback('t2-fb', 'hint2', `<strong>Indice 2 :</strong> ${dirMsg} Vérifie aussi si le pivot est inclus (point plein ●) ou exclu (point vide ○).`);
+        } else {
+          t2.results[t2.index] = 'done-fail';
+          document.getElementById('t2-check-btn').disabled = true;
+          renderTab2SeriesBar();
+          updateTab2SVG();
+          showFeedback('t2-fb', 'reveal',
+            `<strong>Corrigé :</strong><br>` +
+            `• Inéquation : <strong>${formatCanonicalIneq(item.sol)}</strong><br>` +
+            `• Intervalle : <strong>${formatCanonicalInterval(item.sol)}</strong>`
+          );
+          showTab2NextBtn();
+        }
+      }
+    });
+
+    function showTab2NextBtn() {
+      const bar = document.getElementById('t2-next-bar');
+      const btn = document.getElementById('t2-next-btn');
+      btn.textContent = t2.index === 9 ? 'Voir mon bilan →' : 'Défi suivant →';
+      bar.style.display = 'flex';
+    }
+
+    document.getElementById('t2-next-btn').addEventListener('click', () => {
+      if (t2.index < 9) {
+        t2.index++;
+        loadTab2Challenge();
+      } else {
+        const passed = t2.results.filter(r => r === 'pass').length;
+        document.getElementById('t2-active-area').style.display = 'none';
+        const sum = document.getElementById('t2-summary-area');
+        sum.innerHTML = `
+          <div class="summary-card">
+            <h2 style="margin:0; color:var(--indigo-700);">Série de 10 défis d’intervalles terminée !</h2>
+            <div class="summary-score-big">${passed} / 10</div>
+            <p style="color:var(--slate-600); margin-bottom:18px;">Excellent travail ! Prêt pour une nouvelle série de 10 défis aléatoires ?</p>
+            <button class="btn btn-indigo" id="t2-restart-from-sum">🔄 Lancer une nouvelle série de 10 défis</button>
+          </div>
+        `;
+        sum.style.display = 'block';
+        document.getElementById('t2-restart-from-sum').addEventListener('click', startTab2Series);
+      }
+    });
+
+    document.getElementById('t2-reset-series').addEventListener('click', startTab2Series);
+
+    /* =====================================================================
+       INITIALISATION
+       ===================================================================== */
+    startTab1Series();
+    renderLab();
+    startTab2Series();
+  </script>
+</body>
+</html>
