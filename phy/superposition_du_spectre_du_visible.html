@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superposition du spectre du visible — SN5</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES & RÉINITIALISATION (Thème sombre pédagogique — 100% hors ligne)
+       ========================================================================== */
+    :root {
+      --bg-body: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #162032;
+      --bg-card-hover: #1e293b;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top center, #131f38 0%, var(--bg-body) 60%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE & PASTILLE DE SYNTHÈSE ADDITIVE
+       ========================================================================== */
+    .header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .title-group h1 {
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .title-group .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .perceived-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 10px 18px 10px 12px;
+      min-width: 240px;
+    }
+
+    .color-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .perceived-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .perceived-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .perceived-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       PANNEAU DE CONTRÔLES
+       ========================================================================== */
+    .controls-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wave-toggles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
+    .wave-btn {
+      appearance: none;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wave-btn:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .wave-btn:active {
+      transform: translateY(0);
+    }
+
+    .wave-btn.inactive {
+      opacity: 0.48;
+      border-color: var(--border-subtle);
+    }
+
+    .wave-btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .wave-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .wave-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .wave-state {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    .wave-btn.active .wave-state {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+    }
+
+    .wave-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.98);
+    }
+
+    .ctrl-btn.primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    .ctrl-btn.primary:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .ctrl-btn.playing {
+      background: rgba(48, 209, 88, 0.18);
+      border-color: rgba(48, 209, 88, 0.65);
+      color: #dcfce7;
+    }
+
+    /* ==========================================================================
+       ZONE GRAPHIQUES + PANNEAU D'INSPECTION
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .charts-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .chart-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chart-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .chart-formula {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #070b14;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .canvas-wrapper.tall {
+      height: 255px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ==========================================================================
+       PANNEAU D'INSPECTION EN TEMPS RÉEL
+       ========================================================================== */
+    .inspector-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .inspector-header h2 {
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .x-pill {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .inspector-hint {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .inspector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .inspector-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 0.82rem;
+    }
+
+    .inspector-row.dimmed {
+      opacity: 0.35;
+    }
+
+    .inspector-color-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .inspector-phase {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .inspector-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      min-width: 58px;
+      text-align: right;
+    }
+
+    .inspector-sum-box {
+      margin-top: 4px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sum-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .sum-value {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       RAPPEL PÉDAGOGIQUE SN5 (PIED DE PAGE)
+       ========================================================================== */
+    .pedagogy-footer {
+      background: rgba(17, 24, 39, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .pedagogy-item strong {
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.86rem;
+    }
+
+    .math-inline {
+      font-family: var(--font-mono);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- EN-TÊTE -->
+    <header class="header">
+      <div class="title-group">
+        <h1>Superposition du spectre du visible</h1>
+        <p class="subtitle">Modèle sinusoïdal SN5 : y(x) = sin((2π / λ)x + φ)</p>
+      </div>
+      <div class="perceived-badge" aria-live="polite">
+        <div id="colorOrb" class="color-orb"></div>
+        <div class="perceived-text">
+          <span class="perceived-label">Couleur perçue (synthèse additive)</span>
+          <span id="perceivedName" class="perceived-value">Lumière blanche</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- PANNEAU DE CONTRÔLES -->
+    <section class="controls-panel" aria-label="Contrôles des ondes lumineuses">
+      <div id="waveToggles" class="wave-toggles"></div>
+
+      <div class="action-bar">
+        <div class="btn-group">
+          <button id="btnFullSpectrum" class="ctrl-btn" type="button">Spectre complet (Blanc)</button>
+          <button id="btnRGB" class="ctrl-btn" type="button">Synthèse RVB (R+V+B)</button>
+          <button id="btnClearAll" class="ctrl-btn" type="button">Tout désactiver</button>
+        </div>
+
+        <div class="btn-group">
+          <button id="btnRandomPhase" class="ctrl-btn" type="button">Décaler les phases aléatoirement</button>
+          <button id="btnResetPhase" class="ctrl-btn" type="button">Réinitialiser les phases (φ = 0)</button>
+          <button id="btnPlayPause" class="ctrl-btn primary" type="button">▶ Lecture</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRAPHIQUES + INSPECTEUR -->
+    <main class="workspace">
+      <div class="charts-column">
+        <!-- Graphique supérieur : Ondes individuelles -->
+        <section class="chart-card">
+          <div class="chart-header">
+            <h2 class="chart-title">Ondes monochromatiques individuelles</h2>
+            <span class="chart-formula">yᵢ(x) = sin((2π / λᵢ)x + φᵢ − ωt) &nbsp;|&nbsp; y ∈ [-1,25 ; 1,25]</span>
+          </div>
+          <div class="canvas-wrapper" id="wrapperTop">
+            <canvas id="canvasTop"></canvas>
+          </div>
+        </section>
+
+        <!-- Graphique inférieur : Onde résultante -->
+        <section class="chart-card">
+          <div class="chart-header">
+            <h2 class="chart-title">Onde résultante (superposition) : y_totale(x) = Σ yᵢ(x)</h2>
+            <span class="chart-formula">Interférences constructives et destructives &nbsp;|&nbsp; y ∈ [-7,5 ; 7,5]</span>
+          </div>
+          <div class="canvas-wrapper tall" id="wrapperBottom">
+            <canvas id="canvasBottom"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Panneau d'inspection en temps réel -->
+      <aside class="inspector-card" aria-label="Inspection des valeurs au point x">
+        <div class="inspector-header">
+          <h2>Inspection en x</h2>
+          <span id="inspectorX" class="x-pill">x = 350 nm</span>
+        </div>
+        <p class="inspector-hint">Survolez ou touchez l'un des graphiques pour lire la somme algébrique exacte.</p>
+        <div id="inspectorList" class="inspector-list"></div>
+        <div class="inspector-sum-box">
+          <span class="sum-label">Somme y_totale(x)</span>
+          <span id="inspectorSum" class="sum-value">0,00</span>
+        </div>
+      </aside>
+    </main>
+
+    <!-- RAPPEL PÉDAGOGIQUE SN5 -->
+    <footer class="pedagogy-footer">
+      <div class="pedagogy-item">
+        <strong>Lien avec la fonction sinusoïdale (SN5)</strong>
+        En mathématiques, la période vaut <span class="math-inline">P = 2π / |b|</span>. Pour une onde lumineuse dans l'espace, la période correspond à la longueur d'onde <span class="math-inline">λ</span>, ce qui donne <span class="math-inline">b = 2π / λ</span>.
+      </div>
+      <div class="pedagogy-item">
+        <strong>Principe de superposition</strong>
+        La lumière blanche n'est pas une 8e longueur d'onde : c'est la somme <span class="math-inline">Σ yᵢ(x)</span> de toutes les ondes. Même décalées par des phases <span class="math-inline">φᵢ</span> différentes, leurs périodes distinctes empêchent une annulation globale.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. DONNÉES DES 7 ONDES DU SPECTRE VISIBLE
+         ====================================================================== */
+      const WAVES = [
+        { id: "rouge",  nom: "Rouge",  lambda: 700, freq: 429, hex: "#ff3b30", rgb: [255, 0, 0],    active: true, phase: 0 },
+        { id: "orange", nom: "Orange", lambda: 600, freq: 500, hex: "#ff9500", rgb: [255, 140, 0],  active: true, phase: 0 },
+        { id: "jaune",  nom: "Jaune",  lambda: 580, freq: 517, hex: "#ffd60a", rgb: [255, 230, 0],  active: true, phase: 0 },
+        { id: "vert",   nom: "Vert",   lambda: 530, freq: 566, hex: "#30d158", rgb: [0, 220, 60],   active: true, phase: 0 },
+        { id: "bleu",   nom: "Bleu",   lambda: 470, freq: 638, hex: "#0a84ff", rgb: [0, 120, 255],  active: true, phase: 0 },
+        { id: "indigo", nom: "Indigo", lambda: 440, freq: 682, hex: "#5e5ce6", rgb: [75, 0, 180],   active: true, phase: 0 },
+        { id: "violet", nom: "Violet", lambda: 400, freq: 750, hex: "#bf5af2", rgb: [155, 40, 230], active: true, phase: 0 }
+      ];
+
+      /* ======================================================================
+         2. CONSTANTES DU DOMAINE & ÉTAT DE LA SIMULATION
+         ====================================================================== */
+      const X_MIN = 0;
+      const X_MAX = 1400; // nm
+      const X_STEP = 100; // nm
+      const Y_TOP_MAX = 1.25;
+      const Y_BOT_MAX = 7.5;
+      const PAD = { top: 18, right: 20, bottom: 32, left: 46 };
+
+      const state = {
+        isPlaying: false,
+        time: 0,           // Temps normalisé pour l'animation
+        lastFrameTs: null,
+        hoverX: 350,       // Position inspectée par défaut (en nm)
+        isHovering: false
+      };
+
+      /* ======================================================================
+         3. RÉFÉRENCES DOM
+         ====================================================================== */
+      const elWaveToggles   = document.getElementById("waveToggles");
+      const elColorOrb      = document.getElementById("colorOrb");
+      const elPerceivedName = document.getElementById("perceivedName");
+      const elInspectorX    = document.getElementById("inspectorX");
+      const elInspectorList = document.getElementById("inspectorList");
+      const elInspectorSum  = document.getElementById("inspectorSum");
+
+      const btnFullSpectrum = document.getElementById("btnFullSpectrum");
+      const btnRGB          = document.getElementById("btnRGB");
+      const btnClearAll     = document.getElementById("btnClearAll");
+      const btnRandomPhase  = document.getElementById("btnRandomPhase");
+      const btnResetPhase   = document.getElementById("btnResetPhase");
+      const btnPlayPause    = document.getElementById("btnPlayPause");
+
+      const canvasTop     = document.getElementById("canvasTop");
+      const canvasBottom  = document.getElementById("canvasBottom");
+      const wrapperTop    = document.getElementById("wrapperTop");
+      const wrapperBottom = document.getElementById("wrapperBottom");
+      const ctxTop        = canvasTop.getContext("2d");
+      const ctxBottom     = canvasBottom.getContext("2d");
+
+      /* ======================================================================
+         4. CALCULS PHYSIQUES & SYNTHÈSE ADDITIVE DES COULEURS
+         ====================================================================== */
+      /**
+       * Calcule l'élongation y_i(x, t) d'une onde monochromatique.
+       * Propagation vers la droite : sin((2π / λ) * (x - v*t) + φ)
+       * Ici la vitesse v est normalisée à 220 nm/s pour une lecture visuelle fluide.
+       */
+      function evalWave(wave, xNm, tSec) {
+        const speedNmPerSec = 220;
+        const arg = ((2 * Math.PI) / wave.lambda) * (xNm - speedNmPerSec * tSec) + wave.phase;
+        return Math.sin(arg);
+      }
+
+      /**
+       * Calcule la couleur synthétisée (synthèse additive RVB) et son nom pédagogique.
+       */
+      function computeSynthesizedColor() {
+        const activeWaves = WAVES.filter((w) => w.active);
+        const count = activeWaves.length;
+
+        if (count === 0) {
+          return {
+            css: "#0f172a",
+            stroke: "#475569",
+            fill: "rgba(71, 85, 105, 0.15)",
+            glow: "rgba(0, 0, 0, 0)",
+            label: "Aucune lumière (Noir)"
+          };
+        }
+
+        const ids = new Set(activeWaves.map((w) => w.id));
+        const isFullSpectrum = count === 7;
+        const isPureRGB = count === 3 && ids.has("rouge") && ids.has("vert") && ids.has("bleu");
+
+        if (isFullSpectrum || isPureRGB) {
+          return {
+            css: "#ffffff",
+            stroke: "#ffffff",
+            fill: "rgba(255, 255, 255, 0.14)",
+            glow: "rgba(255, 255, 255, 0.85)",
+            label: isFullSpectrum ? "Lumière blanche (Spectre complet)" : "Lumière blanche (Synthèse RVB)"
+          };
+        }
+
+        if (count === 1) {
+          const w = activeWaves[0];
+          return {
+            css: w.hex,
+            stroke: w.hex,
+            fill: `rgba(${w.rgb[0]}, ${w.rgb[1]}, ${w.rgb[2]}, 0.18)`,
+            glow: `rgba(${w.rgb[0]}, ${w.rgb[1]}, ${w.rgb[2]}, 0.75)`,
+            label: `${w.nom} (${w.lambda} nm)`
+          };
+        }
+
+        // Mélange additif RVB normalisé
+        let r = 0, g = 0, b = 0;
+        for (const w of activeWaves) {
+          r += w.rgb[0];
+          g += w.rgb[1];
+          b += w.rgb[2];
+        }
+        const maxC = Math.max(r, g, b, 1);
+        const nr = Math.round((r / maxC) * 255);
+        const ng = Math.round((g / maxC) * 255);
+        const nb = Math.round((b / maxC) * 255);
+
+        // Détection de quelques mélanges classiques (Cyan, Magenta, Jaune additif)
+        let label = `Mélange additif (${count} ondes)`;
+        if (count === 2) {
+          if (ids.has("rouge") && ids.has("vert")) label = "Jaune (Rouge + Vert)";
+          else if (ids.has("vert") && ids.has("bleu")) label = "Cyan (Vert + Bleu)";
+          else if (ids.has("rouge") && ids.has("bleu")) label = "Magenta (Rouge + Bleu)";
+        } else if (nr > 235 && ng > 235 && nb > 235) {
+          label = `Quasi-blanc (${count} ondes)`;
+        }
+
+        return {
+          css: `rgb(${nr}, ${ng}, ${nb})`,
+          stroke: `rgb(${nr}, ${ng}, ${nb})`,
+          fill: `rgba(${nr}, ${ng}, ${nb}, 0.16)`,
+          glow: `rgba(${nr}, ${ng}, ${nb}, 0.75)`,
+          label
+        };
+      }
+
+      /* ======================================================================
+         5. INTERFACE UTILISATEUR : BOUTONS & INSPECTEUR
+         ====================================================================== */
+      function formatNumberFr(val, decimals = 2) {
+        return val.toFixed(decimals).replace(".", ",");
+      }
+
+      function renderWaveToggles() {
+        elWaveToggles.innerHTML = "";
+        for (const w of WAVES) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `wave-btn ${w.active ? "active" : "inactive"}`;
+          btn.style.borderColor = w.active ? w.hex : "";
+          btn.style.boxShadow = w.active ? `inset 0 0 0 1px ${w.hex}33` : "none";
+          btn.setAttribute("aria-pressed", String(w.active));
+
+          const phaseText = w.phase === 0 ? "φ=0" : `φ=${formatNumberFr(w.phase, 2)}`;
+
+          btn.innerHTML = `
+            <div class="wave-btn-top">
+              <span class="wave-name-wrap">
+                <span class="wave-dot" style="background:${w.hex}; box-shadow: 0 0 8px ${w.hex};"></span>
+                ${w.nom}
+              </span>
+              <span class="wave-state">${w.active ? "ON" : "OFF"}</span>
+            </div>
+            <div class="wave-meta">
+              <span>${w.lambda} nm</span>
+              <span>${phaseText}</span>
+            </div>
+          `;
+
+          btn.addEventListener("click", () => {
+            w.active = !w.active;
+            updateUIAndRedraw();
+          });
+
+          elWaveToggles.appendChild(btn);
+        }
+      }
+
+      function updatePerceivedBadge(synth) {
+        elColorOrb.style.backgroundColor = synth.css;
+        elColorOrb.style.boxShadow = `0 0 18px 4px ${synth.glow}`;
+        elPerceivedName.textContent = synth.label;
+      }
+
+      function updateInspector() {
+        const x = Math.max(X_MIN, Math.min(X_MAX, state.hoverX));
+        elInspectorX.textContent = `x = ${Math.round(x)} nm`;
+
+        let total = 0;
+        let html = "";
+
+        for (const w of WAVES) {
+          const val = w.active ? evalWave(w, x, state.time) : 0;
+          if (w.active) total += val;
+          const phaseStr = `φ=${formatNumberFr(w.phase, 2)}`;
+          const valStr = w.active ? (val >= 0 ? `+${formatNumberFr(val, 2)}` : formatNumberFr(val, 2)) : "—";
+
+          html += `
+            <div class="inspector-row ${w.active ? "" : "dimmed"}">
+              <span class="inspector-color-name">
+                <span class="wave-dot" style="background:${w.hex};"></span>
+                ${w.nom}
+              </span>
+              <span class="inspector-phase">${phaseStr}</span>
+              <span class="inspector-val" style="color:${w.active ? w.hex : "var(--text-muted)"}">${valStr}</span>
+            </div>
+          `;
+        }
+
+        elInspectorList.innerHTML = html;
+        const totalStr = total >= 0 ? `+${formatNumberFr(total, 2)}` : formatNumberFr(total, 2);
+        elInspectorSum.textContent = totalStr;
+      }
+
+      /* ======================================================================
+         6. RENDU HTML5 CANVAS (Support devicePixelRatio + Responsive)
+         ====================================================================== */
+      function resizeCanvas(canvas, wrapper) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = wrapper.getBoundingClientRect();
+        const width = Math.max(200, Math.floor(rect.width));
+        const height = Math.max(150, Math.floor(rect.height));
+
+        if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+        }
+        return { width, height, dpr };
+      }
+
+      function xToPx(xNm, plotLeft, plotWidth) {
+        return plotLeft + ((xNm - X_MIN) / (X_MAX - X_MIN)) * plotWidth;
+      }
+
+      function yToPx(yVal, yMax, plotTop, plotHeight) {
+        return plotTop + ((yMax - yVal) / (2 * yMax)) * plotHeight;
+      }
+
+      function drawGrid(ctx, width, height, yMax, yTicks) {
+        const plotLeft = PAD.left;
+        const plotTop = PAD.top;
+        const plotWidth = width - PAD.left - PAD.right;
+        const plotHeight = height - PAD.top - PAD.bottom;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Quadrillage vertical (tous les 100 nm)
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+
+        for (let x = X_MIN; x <= X_MAX; x += X_STEP) {
+          const px = xToPx(x, plotLeft, plotWidth);
+          ctx.beginPath();
+          ctx.moveTo(px, plotTop);
+          ctx.lineTo(px, plotTop + plotHeight);
+          ctx.strokeStyle = x % 200 === 0 ? "rgba(148, 163, 184, 0.16)" : "rgba(148, 163, 184, 0.07)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Étiquettes sur l'axe x
+          if (width > 480 || x % 200 === 0) {
+            ctx.fillStyle = "#64748b";
+            ctx.fillText(x === X_MAX ? `${x} nm` : `${x}`, px, plotTop + plotHeight + 8);
+          }
+        }
+
+        // Quadrillage horizontal
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (const y of yTicks) {
+          const py = yToPx(y, yMax, plotTop, plotHeight);
+          ctx.beginPath();
+          ctx.moveTo(plotLeft, py);
+          ctx.lineTo(plotLeft + plotWidth, py);
+          ctx.strokeStyle = y === 0 ? "rgba(226, 232, 240, 0.35)" : "rgba(148, 163, 184, 0.12)";
+          ctx.lineWidth = y === 0 ? 1.25 : 1;
+          ctx.stroke();
+
+          ctx.fillStyle = y === 0 ? "#cbd5e1" : "#64748b";
+          ctx.fillText(String(y).replace(".", ","), plotLeft - 8, py);
+        }
+
+        return { plotLeft, plotTop, plotWidth, plotHeight };
+      }
+
+      function drawCrosshair(ctx, plot, xNm) {
+        const px = xToPx(xNm, plot.plotLeft, plot.plotWidth);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(px, plot.plotTop);
+        ctx.lineTo(px, plot.plotTop + plot.plotHeight);
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.7)";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        ctx.restore();
+        return px;
+      }
+
+      function drawTopChart() {
+        const { width, height, dpr } = resizeCanvas(canvasTop, wrapperTop);
+        ctxTop.save();
+        ctxTop.scale(dpr, dpr);
+
+        const plot = drawGrid(ctxTop, width, height, Y_TOP_MAX, [-1, -0.5, 0, 0.5, 1]);
+        const samples = Math.max(400, Math.floor(plot.plotWidth * 1.5));
+
+        // Tracé de chaque onde active
+        for (const w of WAVES) {
+          if (!w.active) continue;
+          ctxTop.beginPath();
+          for (let i = 0; i <= samples; i++) {
+            const xNm = X_MIN + (i / samples) * (X_MAX - X_MIN);
+            const yVal = evalWave(w, xNm, state.time);
+            const px = xToPx(xNm, plot.plotLeft, plot.plotWidth);
+            const py = yToPx(yVal, Y_TOP_MAX, plot.plotTop, plot.plotHeight);
+            if (i === 0) ctxTop.moveTo(px, py);
+            else ctxTop.lineTo(px, py);
+          }
+          ctxTop.strokeStyle = w.hex;
+          ctxTop.lineWidth = 2;
+          ctxTop.globalAlpha = 0.88;
+          ctxTop.stroke();
+        }
+        ctxTop.globalAlpha = 1;
+
+        // Ligne de repère synchronisée et points d'intersection
+        const hx = Math.max(X_MIN, Math.min(X_MAX, state.hoverX));
+        const pxCross = drawCrosshair(ctxTop, plot, hx);
+
+        for (const w of WAVES) {
+          if (!w.active) continue;
+          const yVal = evalWave(w, hx, state.time);
+          const py = yToPx(yVal, Y_TOP_MAX, plot.plotTop, plot.plotHeight);
+          ctxTop.beginPath();
+          ctxTop.arc(pxCross, py, 4, 0, Math.PI * 2);
+          ctxTop.fillStyle = w.hex;
+          ctxTop.fill();
+          ctxTop.lineWidth = 1.5;
+          ctxTop.strokeStyle = "#090e1a";
+          ctxTop.stroke();
+        }
+
+        ctxTop.restore();
+      }
+
+      function drawBottomChart(synth) {
+        const { width, height, dpr } = resizeCanvas(canvasBottom, wrapperBottom);
+        ctxBottom.save();
+        ctxBottom.scale(dpr, dpr);
+
+        const plot = drawGrid(ctxBottom, width, height, Y_BOT_MAX, [-7, -5, -3, -1, 0, 1, 3, 5, 7]);
+        const samples = Math.max(500, Math.floor(plot.plotWidth * 1.5));
+        const zeroY = yToPx(0, Y_BOT_MAX, plot.plotTop, plot.plotHeight);
+
+        const pts = [];
+        for (let i = 0; i <= samples; i++) {
+          const xNm = X_MIN + (i / samples) * (X_MAX - X_MIN);
+          let sum = 0;
+          for (const w of WAVES) {
+            if (w.active) sum += evalWave(w, xNm, state.time);
+          }
+          pts.push({
+            px: xToPx(xNm, plot.plotLeft, plot.plotWidth),
+            py: yToPx(sum, Y_BOT_MAX, plot.plotTop, plot.plotHeight)
+          });
+        }
+
+        // Zone semi-transparente sous la courbe résultante
+        ctxBottom.beginPath();
+        ctxBottom.moveTo(pts[0].px, zeroY);
+        for (const p of pts) ctxBottom.lineTo(p.px, p.py);
+        ctxBottom.lineTo(pts[pts.length - 1].px, zeroY);
+        ctxBottom.closePath();
+        ctxBottom.fillStyle = synth.fill;
+        ctxBottom.fill();
+
+        // Tracé de la courbe résultante avec effet de lueur (glow)
+        ctxBottom.save();
+        ctxBottom.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          if (i === 0) ctxBottom.moveTo(pts[i].px, pts[i].py);
+          else ctxBottom.lineTo(pts[i].px, pts[i].py);
+        }
+        ctxBottom.strokeStyle = synth.stroke;
+        ctxBottom.lineWidth = 2.6;
+        ctxBottom.shadowColor = synth.glow;
+        ctxBottom.shadowBlur = 12;
+        ctxBottom.stroke();
+        ctxBottom.restore();
+
+        // Ligne de repère synchronisée et point sur la courbe somme
+        const hx = Math.max(X_MIN, Math.min(X_MAX, state.hoverX));
+        const pxCross = drawCrosshair(ctxBottom, plot, hx);
+
+        let sumAtHover = 0;
+        for (const w of WAVES) {
+          if (w.active) sumAtHover += evalWave(w, hx, state.time);
+        }
+        const pySum = yToPx(sumAtHover, Y_BOT_MAX, plot.plotTop, plot.plotHeight);
+
+        ctxBottom.beginPath();
+        ctxBottom.arc(pxCross, pySum, 5.5, 0, Math.PI * 2);
+        ctxBottom.fillStyle = synth.stroke;
+        ctxBottom.fill();
+        ctxBottom.lineWidth = 2;
+        ctxBottom.strokeStyle = "#090e1a";
+        ctxBottom.stroke();
+
+        ctxBottom.restore();
+      }
+
+      function renderAll() {
+        const synth = computeSynthesizedColor();
+        updatePerceivedBadge(synth);
+        drawTopChart();
+        drawBottomChart(synth);
+        updateInspector();
+      }
+
+      function updateUIAndRedraw() {
+        renderWaveToggles();
+        renderAll();
+      }
+
+      /* ======================================================================
+         7. INTERACTIVITÉ SOURIS & TACTILE SYNCHRONISÉE
+         ====================================================================== */
+      function handlePointerMove(event, canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+        const relX = clientX - rect.left;
+        const plotWidth = rect.width - PAD.left - PAD.right;
+        const ratio = (relX - PAD.left) / plotWidth;
+        const xNm = X_MIN + Math.max(0, Math.min(1, ratio)) * (X_MAX - X_MIN);
+
+        state.hoverX = xNm;
+        state.isHovering = true;
+        if (!state.isPlaying) {
+          renderAll();
+        }
+      }
+
+      function attachPointerEvents(canvas) {
+        canvas.addEventListener("mousemove", (e) => handlePointerMove(e, canvas));
+        canvas.addEventListener("touchstart", (e) => {
+          e.preventDefault();
+          handlePointerMove(e, canvas);
+        }, { passive: false });
+        canvas.addEventListener("touchmove", (e) => {
+          e.preventDefault();
+          handlePointerMove(e, canvas);
+        }, { passive: false });
+      }
+
+      attachPointerEvents(canvasTop);
+      attachPointerEvents(canvasBottom);
+
+      /* ======================================================================
+         8. BOUTONS PRÉRÉGLÉS, PHASES & ANIMATION
+         ====================================================================== */
+      btnFullSpectrum.addEventListener("click", () => {
+        for (const w of WAVES) w.active = true;
+        updateUIAndRedraw();
+      });
+
+      btnRGB.addEventListener("click", () => {
+        for (const w of WAVES) {
+          w.active = w.id === "rouge" || w.id === "vert" || w.id === "bleu";
+        }
+        updateUIAndRedraw();
+      });
+
+      btnClearAll.addEventListener("click", () => {
+        for (const w of WAVES) w.active = false;
+        updateUIAndRedraw();
+      });
+
+      btnRandomPhase.addEventListener("click", () => {
+        for (const w of WAVES) {
+          w.phase = Math.random() * 2 * Math.PI;
+        }
+        updateUIAndRedraw();
+      });
+
+      btnResetPhase.addEventListener("click", () => {
+        for (const w of WAVES) w.phase = 0;
+        updateUIAndRedraw();
+      });
+
+      function tick(timestamp) {
+        if (!state.isPlaying) return;
+        if (state.lastFrameTs !== null) {
+          const dt = Math.min(0.05, (timestamp - state.lastFrameTs) / 1000);
+          state.time += dt;
+        }
+        state.lastFrameTs = timestamp;
+        renderAll();
+        requestAnimationFrame(tick);
+      }
+
+      btnPlayPause.addEventListener("click", () => {
+        state.isPlaying = !state.isPlaying;
+        if (state.isPlaying) {
+          state.lastFrameTs = null;
+          btnPlayPause.textContent = "⏸ Pause";
+          btnPlayPause.classList.remove("primary");
+          btnPlayPause.classList.add("playing");
+          requestAnimationFrame(tick);
+        } else {
+          btnPlayPause.textContent = "▶ Lecture";
+          btnPlayPause.classList.remove("playing");
+          btnPlayPause.classList.add("primary");
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        renderAll();
+      });
+
+      /* ======================================================================
+         9. INITIALISATION
+         ====================================================================== */
+      window.addEventListener("load", () => {
+        updateUIAndRedraw();
+      });
+    })();
+  </script>
+</body>
+</html>
